@@ -1,0 +1,115 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev: start app",
+      "detail": "Applies database migrations, then starts backend and frontend with live reload",
+      "dependsOn": [
+        "backend: run API",
+        "frontend: dev server"
+      ],
+      "dependsOrder": "parallel",
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "backend: run API",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python -m pip install --quiet --disable-pip-version-check -e .[dev,sqlserver] && .venv\\Scripts\\python -m alembic upgrade head && .venv\\Scripts\\python -m uvicorn clear_to_close.api.main:create_app --factory --reload --port 8000",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "isBackground": true,
+      "presentation": {
+        "group": "dev",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "uvicorn",
+        "pattern": {
+          "regexp": "^__never__$"
+        },
+        "background": {
+          "activeBegin": ".",
+          "activeEnd": "Application startup complete"
+        }
+      }
+    },
+    {
+      "label": "frontend: dev server",
+      "type": "shell",
+      "command": "npm install --no-audit --no-fund --silent && npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "isBackground": true,
+      "presentation": {
+        "group": "dev",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^__never__$"
+        },
+        "background": {
+          "activeBegin": ".",
+          "activeEnd": "Local:"
+        }
+      }
+    },
+    {
+      "label": "backend: checks (lint, types, tests)",
+      "type": "shell",
+      "command": ".venv\\Scripts\\ruff check . & .venv\\Scripts\\ruff format --check . & .venv\\Scripts\\mypy src & .venv\\Scripts\\pytest",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "frontend: checks (lint, types, tests, build)",
+      "type": "shell",
+      "command": "npm run lint & npm run typecheck & npm test & npm run build",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "data: regenerate data and retrain",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python -m clear_to_close.cli.generate_data --reset && .venv\\Scripts\\python -m clear_to_close.cli.train_models",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "model: retrain and re-score",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python -m clear_to_close.cli.train_models",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "options": {
+    "shell": {
+      "executable": "cmd.exe",
+      "args": [
+        "/d",
+        "/c"
+      ]
+    }
+  }
+}

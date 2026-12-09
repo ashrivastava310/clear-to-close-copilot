@@ -25,17 +25,20 @@ def _configure_sqlite(dbapi_connection: Any, _record: Any) -> None:
     cursor.close()
 
 
-def create_db_engine(database_url: str, *, echo: bool = False) -> Engine:
-    """Create an engine; SQLite connections get the required pragmas."""
-    _ensure_sqlite_directory(database_url)
-    is_sqlite = make_url(database_url).get_backend_name() == "sqlite"
-    engine = create_engine(
-        database_url,
-        echo=echo,
-        pool_pre_ping=True,
-        connect_args={"check_same_thread": False} if is_sqlite else {},
-    )
-    if is_sqlite:
+def create_db_engine(database_url: str, *, echo: bool = False, autocommit: bool = False) -> Engine:
+    """Create an engine with the right options for SQLite or SQL Server."""
+    backend = make_url(database_url).get_backend_name()
+    options: dict[str, Any] = {"echo": echo, "pool_pre_ping": True}
+    if backend == "sqlite":
+        _ensure_sqlite_directory(database_url)
+        options["connect_args"] = {"check_same_thread": False}
+    elif backend == "mssql":
+        # Send bulk inserts in one round trip instead of row by row.
+        options["fast_executemany"] = True
+    if autocommit:
+        options["isolation_level"] = "AUTOCOMMIT"
+    engine = create_engine(database_url, **options)
+    if backend == "sqlite":
         event.listen(engine, "connect", _configure_sqlite)
     return engine
 

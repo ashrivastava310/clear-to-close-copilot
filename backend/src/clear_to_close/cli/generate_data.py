@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     dataset = SyntheticDataGenerator(config).generate()
 
-    engine = create_db_engine(settings.database_url)
+    engine = create_db_engine(settings.sqlalchemy_url)
     with Session(engine) as session, session.begin():
         if args.reset:
             reset_data(session)
@@ -114,4 +114,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception:
+        logging.getLogger(__name__).exception("Command failed")
+        raise SystemExit(1) from None

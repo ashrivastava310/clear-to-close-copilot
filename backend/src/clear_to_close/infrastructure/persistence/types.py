@@ -4,28 +4,56 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import DateTime, Dialect, Enum
+from sqlalchemy.dialects import mssql
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.sql.compiler import SQLCompiler
+from sqlalchemy.sql.functions import FunctionElement
 from sqlalchemy.types import TypeDecorator
 
 
-class UtcDateTime(TypeDecorator[datetime]):
-    """Stores datetimes in UTC and always returns timezone-aware UTC values.
+class utcnow(FunctionElement[datetime]):  # noqa: N801 - reads like the SQL function it is
+    """Current UTC time on the database server, on every supported database."""
 
-    SQLite has no timezone support, so values are normalised on the way in and out.
-    Naive datetimes are rejected to prevent silent local-time bugs.
+    type = DateTime()
+    inherit_cache = True
+
+
+@compiles(utcnow)
+def _utcnow_default(_element: utcnow, _compiler: SQLCompiler, **_kw: Any) -> str:
+    return "CURRENT_TIMESTAMP"  # UTC on SQLite
+
+
+@compiles(utcnow, "mssql")
+def _utcnow_mssql(_element: utcnow, _compiler: SQLCompiler, **_kw: Any) -> str:
+    return "SYSUTCDATETIME()"  # CURRENT_TIMESTAMP is local time on SQL Server
+
+
+class UtcDateTime(TypeDecorator[datetime]):
+    """Stores datetimes as UTC and always returns timezone-aware UTC values.
+
+    The column is a plain DATETIME (DATETIME2 on SQL Server) holding UTC, which behaves the
+    same on every database. Naive datetimes are rejected to prevent silent local-time bugs.
     """
 
-    impl = DateTime(timezone=True)
+    impl = DateTime(timezone=False)
     cache_ok = True
 
+    def load_dialect_impl(self, dialect: Dialect) -> Any:
+        """DATETIME2 on SQL Server: full precision and no 1753 lower bound."""
+        if dialect.name == "mssql":
+            return dialect.type_descriptor(mssql.DATETIME2())  # type: ignore[no-untyped-call]
+        return dialect.type_descriptor(DateTime(timezone=False))
+
     def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
-        """Convert to UTC before storing."""
+        """Convert to naive UTC before storing."""
         if value is None:
             return None
         if value.tzinfo is None:
             raise ValueError("Naive datetimes are not allowed; use timezone-aware UTC.")
-        return value.astimezone(UTC)
+        return value.astimezone(UTC).replace(tzinfo=None)
 
     def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
         """Attach UTC to values read back from the database."""

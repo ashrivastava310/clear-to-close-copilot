@@ -53,7 +53,7 @@ fails the build.
 | `infrastructure/ml/` | Model loading, inference, SHAP (phase 2) | `LightGbmRiskModel` |
 | `infrastructure/llm/` | LLM vendor adapters, prompt templates (phase 5) | `AzureOpenAiClient` |
 | `api/` | HTTP boundary: routing, request/response schemas, auth, errors | `routers/health.py` |
-| `cli/` | Command-line entry points; like `api/main.py`, a composition root | `generate_data.py` |
+| `cli/` | Command-line entry points; like `api/main.py`, a composition root | `generate_data.py`, `create_database.py` |
 
 ## 3. Runtime components
 
@@ -103,7 +103,7 @@ flowchart LR
 | Logging | stdlib `logging`, JSON formatter, request ID on every line, secret redaction filter | `infrastructure/logging/` |
 | Error handling | `AppError` hierarchy → problem+json; one place for mapping | `domain/errors.py`, `application/errors.py`, `api/errors.py` |
 | Authentication | API key header for the PoC, constant-time comparison; pluggable for SSO later (ADR-0006) | `api/security.py` |
-| Database | SQLAlchemy 2.0, Alembic migrations, SQLite with foreign keys and WAL (ADR-0004) | `infrastructure/persistence/` |
+| Database | SQLAlchemy 2.0 + Alembic; SQL Server LocalDB with Windows auth (ADR-0009), SQLite for tests | `infrastructure/persistence/` |
 | Time | `Clock` port so tests control "now" | `application/ports/clock.py` |
 
 ## 6. How to add a feature (the standard path)
@@ -125,8 +125,8 @@ flowchart LR
 | Phase | Module | Main additions |
 | --- | --- | --- |
 | 1 | Synthetic data generator (done) | `cli/generate_data.py`, `infrastructure/synthetic/` |
-| 2 | Features and models | `domain/features.py`, `infrastructure/ml/`, `tools/train_models.py` |
-| 3 | Scoring and orders API | `ScoreOrder`, `GetOrderRisk`, `ListRiskQueue` use cases; `/api/v1/orders` |
+| 2 | Features and models (done) | `domain/features.py`, `infrastructure/ml/`, `cli/train_models.py` |
+| 3 | Scoring and orders API (done) | `application/use_cases/risk.py`; `/api/v1/briefing`, `/orders`, `/orders/{n}`, `/orders/{n}/what-if`, `/scoring/run` |
 | 4 | Web app | `frontend/src/features/risk-queue`, `features/order-detail` |
 | 5 | LLM services | `LlmClient` adapter, `ExtractTitleCommitment`, `DraftAction`, `AskCopilot` |
 | 6 | Analytics and demo hardening | `/api/v1/analytics`, response cache, demo seed |
@@ -135,3 +135,17 @@ flowchart LR
 
 Significant decisions are recorded as ADRs in [docs/adr/](adr/). Read them before changing
 anything they cover.
+
+## 9. Machine learning (phase 2)
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Features | `domain/features.py` (names, wording, what-if switches), `infrastructure/ml/feature_builder.py` | 29 numbers per order, computed as known at the scoring moment; closed orders use a snapshot 5–15 days before their scheduled close, so training never sees the future |
+| Labels | `feature_builder.outcome()` | Delayed = closed after the scheduled date; cause = kind of work that finished last |
+| Models | `infrastructure/ml/training.py` | LightGBM: binary delay model + multiclass cause model; time-based 80/20 evaluation, then refit on all data; saved as LightGBM text files under `models/artifacts`, registered in `model_versions` |
+| Explanations | `infrastructure/ml/risk_model.py` | LightGBM's built-in TreeSHAP contributions, applied largest first from the model's starting point and converted to percentage points so the ledger adds up exactly |
+| Next steps | `domain/recommendations.py` | Rule-based playbook for the open issues adding most risk (LLM drafting comes in phase 5) |
+| Demo clock | `CTC_DEMO_AS_OF` | Open orders are scored as of 11 Dec 2026 08:00 UTC, the snapshot the synthetic data was generated for |
+
+Synthetic-data results (seed 42): delay AUC 0.88, 70% of the riskiest fifth really slipped, cause
+accuracy 0.76 against a 0.45 majority baseline. These prove the pipeline, not real-world accuracy.

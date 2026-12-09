@@ -72,10 +72,18 @@ pip install -e ".[dev]"
 Copy-Item ..\.env.example ..\.env      # then edit values in .env
 alembic upgrade head                    # creates data\ctc.db with the schema
 python -m clear_to_close.cli.generate_data --reset   # 5,000 closed + 50 open synthetic orders
+python -m clear_to_close.cli.train_models            # trains both models, scores open orders
 uvicorn clear_to_close.api.main:create_app --factory --reload --port 8000
 ```
 
 Open http://localhost:8000/docs for the interactive API documentation.
+
+### 1b. Database on SQL Server LocalDB (one time)
+
+Double-click `scripts\setup-sqlserver.cmd`. It first runs read-only checks (LocalDB instance,
+version, permissions, ODBC driver, that the name `ClearToCloseCopilot` is free), asks for
+confirmation, then creates that database, points `.env` at it and loads the synthetic data.
+No other database is touched. See `docs/database-schema.md` for opening it in SSMS.
 
 ### 2. Frontend
 
@@ -105,6 +113,20 @@ npm run build
 Or press **Ctrl+Shift+P → Tasks: Run Task** in VS Code and pick a task (needs the `.vscode`
 folder from the editor setup below).
 
+## Daily workflow
+
+Setup is a one-time step. After that:
+
+| You want to… | Do this |
+| --- | --- |
+| Start the app | Open the folder in VS Code — the app starts by itself (after the one-time editor setup below). Or press **Ctrl+Shift+B**, or double-click `scripts\start-dev.cmd`. |
+| See a code change | Save the file. The backend restarts and the browser refreshes on their own. |
+| Get new packages | Nothing to do: starting the app installs them. |
+| Get database changes | Nothing to do: starting the app applies new migrations automatically. |
+| Look at the data | SSMS → `(localdb)\MSSQLLocalDB` → Databases → `ClearToCloseCopilot` → Tables |
+| Reset the data | **Ctrl+Shift+P → Tasks: Run Task → data: regenerate data and retrain** |
+| Retrain the model | **Tasks: Run Task → model: retrain and re-score** |
+
 ### 4. Editor setup (one time)
 
 The shared VS Code settings, debug configurations, tasks and the pre-commit hook config are
@@ -124,8 +146,8 @@ Open the folder in VS Code and accept the recommended extensions.
 | 0 — Foundation: architecture, standards, structure, cross-cutting concerns | Done |
 | UI design direction “Approach” (docs/design-system.md) | Done |
 | 1 — Synthetic data generator | Done |
-| 2 — Feature pipeline and ML models | Planned |
-| 3 — Scoring, explanation and order APIs | Planned |
+| 2 — Feature pipeline and ML models | Done |
+| 3 — Scoring, explanation and order APIs | Done |
 | 4 — React risk queue and order detail | Planned |
 | 5 — LLM services: title reader, action drafter, Ask-the-Copilot | Planned |
 | 6 — Analytics, polish, demo hardening | Planned |

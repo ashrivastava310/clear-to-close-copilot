@@ -25,8 +25,13 @@ function Offer-Install($name, $wingetId) {
   Refresh-Path
 }
 function Run($description, [scriptblock]$block) {
-  & $block
-  if ($LASTEXITCODE -ne 0) { Fail "$description failed (exit code $LASTEXITCODE). See setup.log." }
+  # Show and log everything the command prints, including errors (stderr).
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  & $block 2>&1 | ForEach-Object { Write-Host "$_" }
+  $code = $LASTEXITCODE
+  $ErrorActionPreference = $previous
+  if ($code -ne 0) { Fail "$description failed (exit code $code). See setup.log." }
 }
 
 # ------------------------------------------------------------------ prerequisites
@@ -87,16 +92,21 @@ Ok "backend\.venv"
 Step "Backend: installing packages (takes a few minutes the first time)"
 Push-Location $backend
 Run "Upgrading pip" { & $venvPython -m pip install --quiet --upgrade pip }
-Run "Installing backend packages" { & $venvPython -m pip install --quiet -e ".[dev]" }
+Run "Installing backend packages" { & $venvPython -m pip install --quiet -e ".[dev,sqlserver]" }
 Ok "packages installed"
 
 Step "Backend: creating the database"
+Run "Database creation (SQL Server only)" { & $venvPython -m clear_to_close.cli.create_database }
 Run "Database migration" { & $venvPython -m alembic upgrade head }
 Ok "data\ctc.db is at the latest schema"
 
 Step "Backend: generating synthetic data (5,000 closed + 50 open orders)"
 Run "Data generation" { & $venvPython -m clear_to_close.cli.generate_data --reset }
 Ok "synthetic data generated"
+
+Step "Training the risk models and scoring open orders"
+Run "Model training" { & $venvPython -m clear_to_close.cli.train_models }
+Ok "models trained; open orders scored"
 
 Step "Backend: running tests"
 Run "Backend tests" { & $venvPython -m pytest -q --no-cov }

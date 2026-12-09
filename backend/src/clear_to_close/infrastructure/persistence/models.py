@@ -23,6 +23,8 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    column,
+    func,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -43,8 +45,10 @@ from clear_to_close.domain.risk import RiskTier
 from clear_to_close.infrastructure.persistence.base import Base, TimestampMixin
 from clear_to_close.infrastructure.persistence.types import UtcDateTime, str_enum
 
+STATE_CODE_LENGTH = 2
+SHA256_HEX_LENGTH = 64
 _CASCADE = "CASCADE"
-_RESTRICT = "RESTRICT"
+_RESTRICT = "NO ACTION"  # SQL Server has no RESTRICT; NO ACTION behaves the same here
 
 # ------------------------------------------------------------------ reference data
 
@@ -59,7 +63,9 @@ class StateModel(Base):
 
     counties: Mapped[list[CountyModel]] = relationship(back_populates="state")
 
-    __table_args__ = (CheckConstraint("length(code) = 2", name="code_length"),)
+    __table_args__ = (
+        CheckConstraint(func.length(column("code")) == STATE_CODE_LENGTH, name="code_length"),
+    )
 
 
 class CountyModel(Base):
@@ -151,7 +157,7 @@ class OrderModel(TimestampMixin, Base):
     __table_args__ = (
         CheckConstraint("loan_amount > 0", name="loan_amount_positive"),
         CheckConstraint("reschedule_count >= 0", name="reschedule_count_non_negative"),
-        CheckConstraint("is_synthetic IS TRUE", name="synthetic_only"),
+        CheckConstraint("is_synthetic = 1", name="synthetic_only"),
     )
 
 
@@ -194,7 +200,7 @@ class DocumentUploadModel(Base):
 
     __table_args__ = (
         CheckConstraint("size_bytes > 0", name="size_positive"),
-        CheckConstraint("length(sha256) = 64", name="sha256_length"),
+        CheckConstraint(func.length(column("sha256")) == SHA256_HEX_LENGTH, name="sha256_length"),
     )
 
 
@@ -214,7 +220,8 @@ class TitleItemModel(Base):
     )
     source: Mapped[DataSource] = mapped_column(str_enum(DataSource), nullable=False)
     document_upload_id: Mapped[int | None] = mapped_column(
-        ForeignKey("document_uploads.id", ondelete="SET NULL")
+        # NO ACTION, not SET NULL: SQL Server rejects a second cascade path from orders.
+        ForeignKey("document_uploads.id", ondelete=_RESTRICT)
     )
     opened_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
     cleared_at: Mapped[datetime | None] = mapped_column(UtcDateTime)

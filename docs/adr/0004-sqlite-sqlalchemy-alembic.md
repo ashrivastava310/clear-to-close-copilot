@@ -1,6 +1,6 @@
 # ADR-0004: SQLite with SQLAlchemy 2.0 and Alembic
 
-- **Status:** Accepted
+- **Status:** Accepted; database choice superseded by ADR-0009
 - **Date:** 2026-12-09
 
 ## Context

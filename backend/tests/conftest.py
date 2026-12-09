@@ -57,7 +57,7 @@ def settings(tmp_path: Path) -> Settings:
 
 @pytest.fixture
 def container(settings: Settings) -> Iterator[Container]:
-    run_migrations(settings.database_url)
+    run_migrations(settings.sqlalchemy_url)
     built = Container.build(settings)
     built.clock = FixedClock()
     yield built

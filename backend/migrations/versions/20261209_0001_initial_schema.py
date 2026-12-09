@@ -1,8 +1,11 @@
-"""initial schema
+"""initial schema (portable: SQLite and SQL Server)
+
+Hand-reviewed after autogenerate: length checks use sa.func.length (LEN on SQL Server) and
+timestamps default to utcnow() (SYSUTCDATETIME on SQL Server).
 
 Revision ID: 0001
 Revises: 
-Create Date: 2026-12-09 09:20:40.007937+00:00
+Create Date: 2026-12-09 10:44:36.132619+00:00
 """
 
 from __future__ import annotations
@@ -11,7 +14,7 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
-from clear_to_close.infrastructure.persistence.types import UtcDateTime
+from clear_to_close.infrastructure.persistence.types import UtcDateTime, utcnow
 
 revision: str = '0001'
 down_revision: str | None = None
@@ -52,14 +55,14 @@ def upgrade() -> None:
     sa.Column('display_name', sa.String(length=100), nullable=False),
     sa.Column('team', sa.String(length=50), nullable=False),
     sa.Column('is_active', sa.Boolean(), nullable=False),
-    sa.Column('created_at', UtcDateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
-    sa.Column('updated_at', UtcDateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
+    sa.Column('created_at', UtcDateTime(), server_default=utcnow(), nullable=False),
+    sa.Column('updated_at', UtcDateTime(), server_default=utcnow(), nullable=False),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_processors'))
     )
     op.create_table('states',
     sa.Column('code', sa.String(length=2), nullable=False),
     sa.Column('name', sa.String(length=64), nullable=False),
-    sa.CheckConstraint('length(code) = 2', name=op.f('ck_states_code_length')),
+    sa.CheckConstraint(sa.func.length(sa.column('code')) == 2, name=op.f('ck_states_code_length')),
     sa.PrimaryKeyConstraint('code', name=op.f('pk_states')),
     sa.UniqueConstraint('name', name=op.f('uq_states_name'))
     )
@@ -69,13 +72,14 @@ def upgrade() -> None:
     sa.Column('name', sa.String(length=64), nullable=False),
     sa.Column('recording_backlog_days', sa.Integer(), nullable=False),
     sa.CheckConstraint('recording_backlog_days >= 0', name=op.f('ck_counties_backlog_non_negative')),
-    sa.ForeignKeyConstraint(['state_code'], ['states.code'], name=op.f('fk_counties_state_code_states'), ondelete='RESTRICT'),
+    sa.ForeignKeyConstraint(['state_code'], ['states.code'], name=op.f('fk_counties_state_code_states'), ondelete='NO ACTION'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_counties')),
     sa.UniqueConstraint('state_code', 'name', name=op.f('uq_counties_state_code_name'))
     )
     op.create_table('orders',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('order_number', sa.String(length=20), nullable=False),
+    sa.Column('property_address', sa.String(length=160), server_default='', nullable=False),
     sa.Column('county_id', sa.Integer(), nullable=False),
     sa.Column('processor_id', sa.Integer(), nullable=False),
     sa.Column('loan_type', sa.Enum('CONVENTIONAL', 'FHA', 'VA', 'USDA', name='loantype', native_enum=False, create_constraint=True, length=32), nullable=False),
@@ -87,13 +91,13 @@ def upgrade() -> None:
     sa.Column('reschedule_count', sa.Integer(), nullable=False),
     sa.Column('current_status', sa.Enum('OPENED', 'TITLE_SEARCH', 'COMMITMENT_ISSUED', 'CURATIVE', 'PENDING_CONDITIONS', 'CLEAR_TO_CLOSE', 'SCHEDULED', 'CLOSED', 'CANCELLED', name='orderstatus', native_enum=False, create_constraint=True, length=32), nullable=False),
     sa.Column('is_synthetic', sa.Boolean(), server_default=sa.text('1'), nullable=False),
-    sa.Column('created_at', UtcDateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
-    sa.Column('updated_at', UtcDateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
-    sa.CheckConstraint('is_synthetic IS TRUE', name=op.f('ck_orders_synthetic_only')),
+    sa.Column('created_at', UtcDateTime(), server_default=utcnow(), nullable=False),
+    sa.Column('updated_at', UtcDateTime(), server_default=utcnow(), nullable=False),
+    sa.CheckConstraint('is_synthetic = 1', name=op.f('ck_orders_synthetic_only')),
     sa.CheckConstraint('loan_amount > 0', name=op.f('ck_orders_loan_amount_positive')),
     sa.CheckConstraint('reschedule_count >= 0', name=op.f('ck_orders_reschedule_count_non_negative')),
-    sa.ForeignKeyConstraint(['county_id'], ['counties.id'], name=op.f('fk_orders_county_id_counties'), ondelete='RESTRICT'),
-    sa.ForeignKeyConstraint(['processor_id'], ['processors.id'], name=op.f('fk_orders_processor_id_processors'), ondelete='RESTRICT'),
+    sa.ForeignKeyConstraint(['county_id'], ['counties.id'], name=op.f('fk_orders_county_id_counties'), ondelete='NO ACTION'),
+    sa.ForeignKeyConstraint(['processor_id'], ['processors.id'], name=op.f('fk_orders_processor_id_processors'), ondelete='NO ACTION'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_orders')),
     sa.UniqueConstraint('order_number', name=op.f('uq_orders_order_number'))
     )
@@ -114,7 +118,7 @@ def upgrade() -> None:
     sa.Column('extraction_status', sa.Enum('PENDING', 'SUCCEEDED', 'FAILED', name='extractionstatus', native_enum=False, create_constraint=True, length=32), nullable=False),
     sa.Column('extracted_json', sa.JSON(), nullable=True),
     sa.Column('uploaded_at', UtcDateTime(), nullable=False),
-    sa.CheckConstraint('length(sha256) = 64', name=op.f('ck_document_uploads_sha256_length')),
+    sa.CheckConstraint(sa.func.length(sa.column('sha256')) == 64, name=op.f('ck_document_uploads_sha256_length')),
     sa.CheckConstraint('size_bytes > 0', name=op.f('ck_document_uploads_size_positive')),
     sa.ForeignKeyConstraint(['order_id'], ['orders.id'], name=op.f('fk_document_uploads_order_id_orders'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_document_uploads')),
@@ -171,7 +175,7 @@ def upgrade() -> None:
     sa.Column('cause_confidence', sa.Float(), nullable=False),
     sa.CheckConstraint('cause_confidence >= 0 AND cause_confidence <= 1', name=op.f('ck_risk_predictions_confidence_range')),
     sa.CheckConstraint('delay_probability >= 0 AND delay_probability <= 1', name=op.f('ck_risk_predictions_probability_range')),
-    sa.ForeignKeyConstraint(['model_version_id'], ['model_versions.id'], name=op.f('fk_risk_predictions_model_version_id_model_versions'), ondelete='RESTRICT'),
+    sa.ForeignKeyConstraint(['model_version_id'], ['model_versions.id'], name=op.f('fk_risk_predictions_model_version_id_model_versions'), ondelete='NO ACTION'),
     sa.ForeignKeyConstraint(['order_id'], ['orders.id'], name=op.f('fk_risk_predictions_order_id_orders'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_risk_predictions'))
     )
@@ -220,8 +224,8 @@ def upgrade() -> None:
     sa.Column('title', sa.String(length=200), nullable=False),
     sa.Column('draft_text', sa.Text(), nullable=True),
     sa.Column('status', sa.Enum('DRAFT', 'ACCEPTED', 'DISMISSED', name='actionstatus', native_enum=False, create_constraint=True, length=32), nullable=False),
-    sa.Column('created_at', UtcDateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
-    sa.Column('updated_at', UtcDateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
+    sa.Column('created_at', UtcDateTime(), server_default=utcnow(), nullable=False),
+    sa.Column('updated_at', UtcDateTime(), server_default=utcnow(), nullable=False),
     sa.ForeignKeyConstraint(['prediction_id'], ['risk_predictions.id'], name=op.f('fk_recommended_actions_prediction_id_risk_predictions'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_recommended_actions'))
     )
@@ -239,7 +243,7 @@ def upgrade() -> None:
     sa.Column('opened_at', UtcDateTime(), nullable=False),
     sa.Column('cleared_at', UtcDateTime(), nullable=True),
     sa.CheckConstraint('cleared_at IS NULL OR cleared_at >= opened_at', name=op.f('ck_title_items_cleared_after_opened')),
-    sa.ForeignKeyConstraint(['document_upload_id'], ['document_uploads.id'], name=op.f('fk_title_items_document_upload_id_document_uploads'), ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['document_upload_id'], ['document_uploads.id'], name=op.f('fk_title_items_document_upload_id_document_uploads'), ondelete='NO ACTION'),
     sa.ForeignKeyConstraint(['order_id'], ['orders.id'], name=op.f('fk_title_items_order_id_orders'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_title_items'))
     )

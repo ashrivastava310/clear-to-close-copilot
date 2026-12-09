@@ -29,7 +29,7 @@ def _database_url() -> str:
         return url
     from clear_to_close.infrastructure.config import Settings  # noqa: PLC0415
 
-    return Settings().database_url  # type: ignore[call-arg]
+    return Settings().sqlalchemy_url  # type: ignore[call-arg]
 
 
 def _render_item(type_: str, obj: Any, autogen_context: AutogenContext) -> str | bool:

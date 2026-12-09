@@ -15,13 +15,22 @@ from sqlalchemy.orm import Session, sessionmaker
 from clear_to_close import __version__
 from clear_to_close.application.ports import Clock, HealthProbe
 from clear_to_close.application.use_cases.check_readiness import CheckReadiness
-from clear_to_close.infrastructure.clock import SystemClock
+from clear_to_close.application.use_cases.risk import (
+    GetBriefing,
+    GetOrderDossier,
+    GetRiskQueue,
+    ScoreOpenOrders,
+    SimulateWhatIf,
+)
+from clear_to_close.infrastructure.clock import FixedClock, SystemClock
 from clear_to_close.infrastructure.config import Settings
+from clear_to_close.infrastructure.ml.provider import ActiveModelProvider
 from clear_to_close.infrastructure.persistence.database import (
     create_db_engine,
     create_session_factory,
 )
 from clear_to_close.infrastructure.persistence.health import DatabaseHealthProbe
+from clear_to_close.infrastructure.persistence.order_store import SqlAlchemyOrderStore
 from clear_to_close.infrastructure.persistence.unit_of_work import SqlAlchemyUnitOfWork
 
 
@@ -32,17 +41,26 @@ class Container:
     settings: Settings
     engine: Engine
     session_factory: sessionmaker[Session]
+    models: ActiveModelProvider
     clock: Clock = field(default_factory=SystemClock)
 
     @classmethod
     def build(cls, settings: Settings) -> Container:
         """Create all long-lived objects from settings."""
-        engine = create_db_engine(settings.database_url, echo=settings.database_echo)
+        engine = create_db_engine(settings.sqlalchemy_url, echo=settings.database_echo)
+        sessions = create_session_factory(engine)
+        clock: Clock = FixedClock(settings.demo_as_of) if settings.demo_as_of else SystemClock()
         return cls(
             settings=settings,
             engine=engine,
-            session_factory=create_session_factory(engine),
+            session_factory=sessions,
+            models=ActiveModelProvider(sessions, settings.model_dir),
+            clock=clock,
         )
+
+    def store(self) -> SqlAlchemyOrderStore:
+        """Order store bound to this container's database."""
+        return SqlAlchemyOrderStore(self.session_factory)
 
     def health_probes(self) -> list[HealthProbe]:
         """Dependencies checked by the readiness endpoint."""
@@ -95,3 +113,33 @@ def get_service_info(request: Request) -> ServiceInfo:
     return ServiceInfo(
         name=settings.app_name, version=__version__, environment=settings.environment.value
     )
+
+
+def get_score_open_orders(request: Request) -> ScoreOpenOrders:
+    """Scoring use case."""
+    c = get_container(request)
+    return ScoreOpenOrders(c.store(), c.models, c.clock)
+
+
+def get_risk_queue(request: Request) -> GetRiskQueue:
+    """Risk queue use case."""
+    c = get_container(request)
+    return GetRiskQueue(c.store(), c.clock)
+
+
+def get_briefing(request: Request) -> GetBriefing:
+    """Briefing use case."""
+    c = get_container(request)
+    return GetBriefing(c.store(), c.clock)
+
+
+def get_order_dossier(request: Request) -> GetOrderDossier:
+    """Order dossier use case."""
+    c = get_container(request)
+    return GetOrderDossier(c.store(), c.clock)
+
+
+def get_simulate_what_if(request: Request) -> SimulateWhatIf:
+    """What-if use case."""
+    c = get_container(request)
+    return SimulateWhatIf(c.store(), c.models, c.clock)

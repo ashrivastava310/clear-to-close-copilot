@@ -6,8 +6,11 @@ logs or error messages. Invalid configuration stops the application at start-up.
 
 from __future__ import annotations
 
+import re
+from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
+from urllib.parse import quote_plus
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -23,6 +26,17 @@ class Environment(StrEnum):
     DEVELOPMENT = "development"
     TEST = "test"
     PRODUCTION = "production"
+
+
+class DatabaseBackend(StrEnum):
+    """Which database server the application uses (ADR-0009)."""
+
+    SQLITE = "sqlite"
+    SQLSERVER = "sqlserver"
+
+
+_SAFE_DB_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
+_ODBC_FORBIDDEN = re.compile(r"[;{}=]")
 
 
 class LogFormat(StrEnum):
@@ -56,11 +70,24 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     log_format: LogFormat = LogFormat.CONSOLE
 
-    database_url: str = f"sqlite:///{(REPO_ROOT / 'data' / 'ctc.db').as_posix()}"
+    # Database (ADR-0009). Windows authentication only: no database password is ever stored.
+    database_backend: DatabaseBackend = DatabaseBackend.SQLITE
+    database_url: str | None = None  # full SQLAlchemy URL; overrides everything below (tests)
+    sqlite_path: Path = REPO_ROOT / "data" / "ctc.db"
+    sqlserver_host: str = r"(localdb)\MSSQLLocalDB"
+    sqlserver_database: str = "ClearToCloseCopilot"
+    sqlserver_driver: str = "ODBC Driver 18 for SQL Server"
+    # LocalDB uses a self-signed certificate. Trust it for local development only.
+    sqlserver_trust_server_certificate: bool = True
     database_echo: bool = False
 
     api_key: SecretStr
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+
+    # Demo clock: the moment open orders are scored "as of" (matches the synthetic data).
+    # Leave empty to use the real time.
+    demo_as_of: datetime | None = datetime(2026, 12, 11, 8, 0, tzinfo=UTC)
+    model_dir: Path = REPO_ROOT / "models" / "artifacts"
 
     upload_dir: Path = REPO_ROOT / "uploads"
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0, le=50 * 1024 * 1024)
@@ -88,6 +115,45 @@ class Settings(BaseSettings):
                 'Generate one with: python -c "import secrets; print(secrets.token_urlsafe(32))"'
             )
         return value
+
+    @field_validator("sqlserver_database")
+    @classmethod
+    def _safe_database_name(cls, value: str) -> str:
+        if not _SAFE_DB_NAME.match(value):
+            raise ValueError(
+                "CTC_SQLSERVER_DATABASE must be letters, digits or _ and start with a letter."
+            )
+        return value
+
+    @field_validator("sqlserver_host", "sqlserver_driver")
+    @classmethod
+    def _no_odbc_injection(cls, value: str) -> str:
+        if _ODBC_FORBIDDEN.search(value):
+            raise ValueError("SQL Server host and driver may not contain ; { } or =.")
+        return value
+
+    def sqlserver_odbc(self, database: str | None = None) -> str:
+        """ODBC connection string for SQL Server using Windows authentication."""
+        trust = "yes" if self.sqlserver_trust_server_certificate else "no"
+        return (
+            f"DRIVER={{{self.sqlserver_driver}}};SERVER={self.sqlserver_host};"
+            f"DATABASE={database or self.sqlserver_database};Trusted_Connection=yes;"
+            f"Encrypt=yes;TrustServerCertificate={trust};APP=Clear-to-Close Copilot"
+        )
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        """The SQLAlchemy URL for the configured database."""
+        if self.database_url:
+            return self.database_url
+        if self.database_backend is DatabaseBackend.SQLSERVER:
+            return "mssql+pyodbc:///?odbc_connect=" + quote_plus(self.sqlserver_odbc())
+        return f"sqlite:///{self.sqlite_path.as_posix()}"
+
+    @property
+    def sqlserver_master_url(self) -> str:
+        """URL of the server's master database, used only to create our own database."""
+        return "mssql+pyodbc:///?odbc_connect=" + quote_plus(self.sqlserver_odbc("master"))
 
     @model_validator(mode="after")
     def _llm_settings_complete(self) -> Settings:

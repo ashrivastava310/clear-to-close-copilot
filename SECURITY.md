@@ -11,6 +11,15 @@ The PoC handles only synthetic data, but it is built with production habits so t
   `password` or `authorization`.
 - Never commit secrets. If one leaks, rotate it immediately and tell the team.
 
+## Database access
+
+- SQL Server LocalDB with **Windows Authentication only** (ADR-0009): no database user or password
+  exists, so none can leak.
+- Connection settings are read from `.env`; code contains no server names or credentials.
+- `TrustServerCertificate=yes` is used only because LocalDB is local and self-signed. A shared
+  server must present a trusted certificate and set `CTC_SQLSERVER_TRUST_SERVER_CERTIFICATE=false`.
+- The project creates and uses only its own database, `ClearToCloseCopilot`.
+
 ## Authentication and authorisation
 
 - Business endpoints require an `X-API-Key` header (ADR-0006), compared with

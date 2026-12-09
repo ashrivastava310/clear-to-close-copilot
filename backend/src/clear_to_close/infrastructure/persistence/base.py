@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import MetaData, func
+from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from clear_to_close.infrastructure.persistence.types import UtcDateTime
+from clear_to_close.infrastructure.persistence.types import UtcDateTime, utcnow
 
 NAMING_CONVENTION = {
     "ix": "ix_%(table_name)s_%(column_0_N_name)s",
@@ -28,11 +28,11 @@ class TimestampMixin:
     """Adds created_at / updated_at maintained by the database."""
 
     created_at: Mapped[datetime] = mapped_column(
-        UtcDateTime, server_default=func.current_timestamp(), nullable=False
+        UtcDateTime, server_default=utcnow(), nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
         UtcDateTime,
-        server_default=func.current_timestamp(),
-        onupdate=func.current_timestamp(),
+        server_default=utcnow(),
+        onupdate=utcnow(),
         nullable=False,
     )

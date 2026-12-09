@@ -5,16 +5,34 @@ changed only through Alembic migrations (`backend/migrations/`). The ORM definit
 `backend/src/clear_to_close/infrastructure/persistence/models.py` are the source of truth;
 this document explains them.
 
+## Where the database lives
+
+| Item | Value |
+| --- | --- |
+| Server | `(localdb)\MSSQLLocalDB` (SQL Server Express LocalDB on your laptop) |
+| Database | `ClearToCloseCopilot` — created by this project, used by nothing else |
+| Authentication | Windows Authentication only; no SQL login or password exists |
+| Settings | `.env` (`CTC_DATABASE_BACKEND=sqlserver`, `CTC_SQLSERVER_HOST`, `CTC_SQLSERVER_DATABASE`, `CTC_SQLSERVER_DRIVER`) |
+| One-time setup | `scripts\setup-sqlserver.cmd` (checks first, then creates the database) |
+
+**Open it in SSMS:** Connect → Server name `(localdb)\MSSQLLocalDB` → Authentication *Windows
+Authentication* → Connect → Databases → `ClearToCloseCopilot` → Tables. Right-click a table →
+*Select Top 1000 Rows*. *Database Diagrams* → *New Database Diagram* shows the relationships.
+`dbo.alembic_version` holds the current schema revision; do not edit it.
+
+Make schema changes through migrations only, never by editing tables in SSMS: a change made in
+SSMS is not in the code and is lost on the next rebuild.
+
 ## Conventions
 
 | Rule | Detail |
 | --- | --- |
 | Names | `snake_case`, tables plural (`orders`), columns singular (`order_id`) |
 | Primary keys | `id INTEGER` autoincrement; 1:1 child tables use `order_id` as PK and FK |
-| Foreign keys | Always declared; `ON DELETE CASCADE` for children owned by an order, `RESTRICT` for reference data |
+| Foreign keys | Always declared; `ON DELETE CASCADE` for children owned by an order, `NO ACTION` for reference data; at most one cascade path per table (SQL Server rule) |
 | Enumerations | Stored as `VARCHAR` with a `CHECK` constraint listing allowed values (portable to PostgreSQL) |
 | Money | `NUMERIC(12, 2)` |
-| Timestamps | UTC, timezone-aware, `created_at` / `updated_at` on mutable tables |
+| Timestamps | UTC, stored as `DATETIME2`; `created_at` / `updated_at` default to `SYSUTCDATETIME()` |
 | Constraint names | Deterministic naming convention (`pk_`, `fk_`, `uq_`, `ck_`, `ix_`) so migrations are stable |
 | Synthetic guard | `orders.is_synthetic` must be `TRUE` (CHECK constraint, ADR-0005) |
 
@@ -55,7 +73,7 @@ erDiagram
 | --- | --- | --- |
 | `orders` | One mortgage closing order | `id` PK, `order_number` unique, `property_address` (fictional), `county_id` FK, `processor_id` FK, `loan_type` ∈ {CONVENTIONAL, FHA, VA, USDA}, `loan_purpose` ∈ {PURCHASE, REFINANCE}, `loan_amount > 0`, `opened_at`, `scheduled_close_date`, `actual_close_date` (null while open), `reschedule_count ≥ 0`, `current_status`, `is_synthetic = TRUE` |
 | `title_records` | 1:1 title summary | `order_id` PK/FK, `commitment_received_at`, `vesting_mismatch`, `estate_trust_poa`, `payoff_requested_at`, `payoff_received_at` |
-| `title_items` | Requirements, exceptions, liens, judgments | `id` PK, `order_id` FK, `item_type` ∈ {REQUIREMENT, EXCEPTION, LIEN, JUDGMENT, TAX_LIEN}, `description`, `status` ∈ {OPEN, CLEARED}, `source` ∈ {GENERATED, EXTRACTED, MANUAL}, `document_upload_id` FK nullable, `opened_at`, `cleared_at` |
+| `title_items` | Requirements, exceptions, liens, judgments | `id` PK, `order_id` FK (cascade), `item_type` ∈ {REQUIREMENT, EXCEPTION, LIEN, JUDGMENT, TAX_LIEN}, `description`, `status` ∈ {OPEN, CLEARED}, `source` ∈ {GENERATED, EXTRACTED, MANUAL}, `document_upload_id` FK nullable (no action), `opened_at`, `cleared_at` |
 | `tax_records` | 1:1 tax status | `order_id` PK/FK, `tax_cert_requested_at`, `tax_cert_received_at`, `delinquent_amount ≥ 0`, `taxes_due_before_close`, `next_due_date` |
 | `lender_conditions` | Underwriting conditions | `id` PK, `order_id` FK, `condition_type`, `description`, `opened_at`, `cleared_at`; check `cleared_at ≥ opened_at` |
 | `order_documents` | Documents required for closing | `id` PK, `order_id` FK, `doc_type` ∈ {PAYOFF, HOA_CERT, SURVEY, BORROWER_ID, INSURANCE, OTHER}, `requested_at`, `received_at`; unique (`order_id`, `doc_type`) |
