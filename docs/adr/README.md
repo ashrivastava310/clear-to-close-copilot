@@ -9,5 +9,6 @@
 | [0005](0005-synthetic-data-only.md) | Synthetic data only | Accepted |
 | [0006](0006-api-key-auth-for-poc.md) | API-key authentication for the PoC | Accepted |
 | [0007](0007-react-feature-based-frontend.md) | Feature-based React frontend | Accepted |
+| [0008](0008-design-direction.md) | Design direction “Approach” with crimson brand palette | Accepted |
 
 New ADR: copy the newest file, increment the number, keep it short.

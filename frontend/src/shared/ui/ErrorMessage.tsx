@@ -1,5 +1,7 @@
 import { ApiError } from "@/shared/api/apiError";
 
+import styles from "./ErrorMessage.module.css";
+
 interface ErrorMessageProps {
   error: unknown;
 }
@@ -9,9 +11,9 @@ export function ErrorMessage({ error }: ErrorMessageProps) {
   const message = error instanceof Error ? error.message : "Something went wrong.";
   const requestId = error instanceof ApiError ? error.requestId : undefined;
   return (
-    <div role="alert" className="error-message">
+    <div role="alert" className={styles.error}>
       <p>{message}</p>
-      {requestId && <p className="muted">Request ID: {requestId}</p>}
+      {requestId && <p className={styles.requestId}>Request ID: {requestId}</p>}
     </div>
   );
 }

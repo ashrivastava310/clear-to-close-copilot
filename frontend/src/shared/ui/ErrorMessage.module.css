@@ -1,0 +1,14 @@
+.error {
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--risk-high-tint);
+  color: var(--risk-high-text);
+}
+.error p {
+  margin: 0;
+}
+.requestId {
+  margin-top: var(--space-1) !important;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}

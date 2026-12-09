@@ -1,75 +1,69 @@
-/* Base styles. A component library (Tailwind + shadcn/ui) is added with the first UI module. */
-:root {
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  color: #1f2933;
-  background: #f5f7fa;
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 2rem;
-  background: #ffffff;
-  border-bottom: 1px solid #e4e7eb;
+a {
+  color: var(--link);
 }
 
-.app-header h1 {
-  font-size: 1.25rem;
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
-.app-main {
-  padding: 2rem;
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.badge {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  background: #fff4e5;
-  color: #8a4b00;
+.caption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
-.card {
-  max-width: 28rem;
-  padding: 1.5rem;
-  background: #ffffff;
-  border: 1px solid #e4e7eb;
-  border-radius: 8px;
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
-.card dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.4rem 1rem;
-}
-
-.card dt {
-  color: #616e7c;
-}
-
-.card dd {
-  margin: 0;
-}
-
-.muted {
-  color: #616e7c;
-}
-
-.error-message {
-  padding: 1rem;
-  border: 1px solid #f5c2c7;
-  border-radius: 8px;
-  background: #fdecee;
-  color: #842029;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

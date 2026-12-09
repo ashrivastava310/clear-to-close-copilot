@@ -94,6 +94,10 @@ Step "Backend: creating the database"
 Run "Database migration" { & $venvPython -m alembic upgrade head }
 Ok "data\ctc.db is at the latest schema"
 
+Step "Backend: generating synthetic data (5,000 closed + 50 open orders)"
+Run "Data generation" { & $venvPython -m clear_to_close.cli.generate_data --reset }
+Ok "synthetic data generated"
+
 Step "Backend: running tests"
 Run "Backend tests" { & $venvPython -m pytest -q --no-cov }
 Ok "backend tests passed"
@@ -102,7 +106,10 @@ Pop-Location
 # ------------------------------------------------------------------ frontend
 Step "Frontend: installing packages"
 Push-Location (Join-Path $Root "frontend")
-Run "npm install" { npm ci --no-audit --no-fund }
+npm install --no-audit --no-fund
+if ($LASTEXITCODE -ne 0) {
+  Fail "npm install failed (exit code $LASTEXITCODE). If the app is running, close the CTC backend and CTC frontend windows (or VS Code terminals running npm), then run setup again."
+}
 Run "Frontend tests" { npm test --silent }
 Ok "frontend packages installed and tests passed"
 Pop-Location

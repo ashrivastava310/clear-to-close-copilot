@@ -1,0 +1,147 @@
+/* Shared primitives. Colours come from tokens only. */
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: var(--radius-tag);
+}
+.badge[data-tier="HIGH"] {
+  background: var(--risk-high-tint);
+  color: var(--risk-high-text);
+}
+.badge[data-tier="MEDIUM"] {
+  background: var(--risk-medium-tint);
+  color: var(--risk-medium-text);
+}
+.badge[data-tier="LOW"] {
+  background: var(--risk-low-tint);
+  color: var(--risk-low-text);
+}
+
+.value {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.valueNumber {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.value[data-tier="HIGH"] {
+  --tier: var(--risk-high);
+}
+.value[data-tier="MEDIUM"] {
+  --tier: var(--risk-medium);
+}
+.value[data-tier="LOW"] {
+  --tier: var(--risk-low);
+}
+.value .valueNumber {
+  color: var(--tier);
+}
+.meter {
+  display: flex;
+  gap: 3px;
+}
+.segment {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.segment[data-on="true"] {
+  background: var(--tier);
+}
+
+.cause {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.cause[data-cause="TITLE"] {
+  color: var(--cause-title);
+  background: var(--cause-title-tint);
+}
+.cause[data-cause="CONDITIONS"] {
+  color: var(--cause-conditions);
+  background: var(--cause-conditions-tint);
+}
+.cause[data-cause="TAXES"] {
+  color: var(--cause-taxes);
+  background: var(--cause-taxes-tint);
+}
+.cause[data-cause="DOCUMENTS"] {
+  color: var(--cause-documents);
+  background: var(--cause-documents-tint);
+}
+.cause[data-cause="NONE"] {
+  color: var(--risk-low-text);
+  background: var(--risk-low-tint);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  font: 500 14px var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+.button:active {
+  transform: translateY(1px);
+}
+.button[data-variant="primary"] {
+  background: var(--brand-600);
+  color: #fff;
+  border: 1px solid var(--brand-600);
+}
+.button[data-variant="primary"]:hover {
+  background: var(--brand-800);
+}
+.button[data-variant="secondary"] {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.button[data-variant="secondary"]:hover {
+  border-color: var(--ink-3);
+}
+.button[data-variant="ghost"] {
+  background: transparent;
+  color: var(--link);
+  border: 1px solid transparent;
+}
+.button[data-variant="ghost"]:hover {
+  background: var(--sunk);
+}
+.button[data-variant="onBrand"] {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #fff;
+  font-weight: 600;
+}
+.button[data-variant="onBrand"]:hover {
+  background: var(--sunk);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

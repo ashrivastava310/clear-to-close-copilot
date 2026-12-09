@@ -53,6 +53,7 @@ fails the build.
 | `infrastructure/ml/` | Model loading, inference, SHAP (phase 2) | `LightGbmRiskModel` |
 | `infrastructure/llm/` | LLM vendor adapters, prompt templates (phase 5) | `AzureOpenAiClient` |
 | `api/` | HTTP boundary: routing, request/response schemas, auth, errors | `routers/health.py` |
+| `cli/` | Command-line entry points; like `api/main.py`, a composition root | `generate_data.py` |
 
 ## 3. Runtime components
 
@@ -123,7 +124,7 @@ flowchart LR
 
 | Phase | Module | Main additions |
 | --- | --- | --- |
-| 1 | Synthetic data generator | `tools/generate_data.py`, generator package under `infrastructure/synthetic/` |
+| 1 | Synthetic data generator (done) | `cli/generate_data.py`, `infrastructure/synthetic/` |
 | 2 | Features and models | `domain/features.py`, `infrastructure/ml/`, `tools/train_models.py` |
 | 3 | Scoring and orders API | `ScoreOrder`, `GetOrderRisk`, `ListRiskQueue` use cases; `/api/v1/orders` |
 | 4 | Web app | `frontend/src/features/risk-queue`, `features/order-detail` |

@@ -39,6 +39,7 @@ clear-to-close-copilot/
 | [docs/database-schema.md](docs/database-schema.md) | Tables, relationships, constraints, indexes |
 | [docs/coding-standards.md](docs/coding-standards.md) | Python and TypeScript conventions, SOLID in practice |
 | [docs/development-workflow.md](docs/development-workflow.md) | Branching, commits, reviews, definition of done |
+| [docs/design-system.md](docs/design-system.md) | Colours, type, components, motion |
 | [docs/adr/](docs/adr/) | Architecture Decision Records |
 | [SECURITY.md](SECURITY.md) | Secrets, auth, input handling, LLM safety |
 | [DATA_POLICY.md](DATA_POLICY.md) | Data rules every contributor must follow |
@@ -70,6 +71,7 @@ pip install -e ".[dev]"
 
 Copy-Item ..\.env.example ..\.env      # then edit values in .env
 alembic upgrade head                    # creates data\ctc.db with the schema
+python -m clear_to_close.cli.generate_data --reset   # 5,000 closed + 50 open synthetic orders
 uvicorn clear_to_close.api.main:create_app --factory --reload --port 8000
 ```
 
@@ -120,7 +122,8 @@ Open the folder in VS Code and accept the recommended extensions.
 | Phase | Status |
 | --- | --- |
 | 0 — Foundation: architecture, standards, structure, cross-cutting concerns | Done |
-| 1 — Synthetic data generator | Next |
+| UI design direction “Approach” (docs/design-system.md) | Done |
+| 1 — Synthetic data generator | Done |
 | 2 — Feature pipeline and ML models | Planned |
 | 3 — Scoring, explanation and order APIs | Planned |
 | 4 — React risk queue and order detail | Planned |

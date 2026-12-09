@@ -53,5 +53,6 @@ Then summarise what changed, which files, and anything the reviewer should check
 | --- | --- |
 | Run API | `uvicorn clear_to_close.api.main:create_app --factory --reload --port 8000` |
 | Apply migrations | `alembic upgrade head` |
+| Generate synthetic data | `python -m clear_to_close.cli.generate_data --reset` |
 | New migration | `alembic revision --autogenerate -m "description"` |
 | Tests | `pytest` |

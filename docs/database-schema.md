@@ -53,7 +53,7 @@ erDiagram
 
 | Table | Purpose | Key columns and constraints |
 | --- | --- | --- |
-| `orders` | One mortgage closing order | `id` PK, `order_number` unique, `county_id` FK, `processor_id` FK, `loan_type` ∈ {CONVENTIONAL, FHA, VA, USDA}, `loan_purpose` ∈ {PURCHASE, REFINANCE}, `loan_amount > 0`, `opened_at`, `scheduled_close_date`, `actual_close_date` (null while open), `reschedule_count ≥ 0`, `current_status`, `is_synthetic = TRUE` |
+| `orders` | One mortgage closing order | `id` PK, `order_number` unique, `property_address` (fictional), `county_id` FK, `processor_id` FK, `loan_type` ∈ {CONVENTIONAL, FHA, VA, USDA}, `loan_purpose` ∈ {PURCHASE, REFINANCE}, `loan_amount > 0`, `opened_at`, `scheduled_close_date`, `actual_close_date` (null while open), `reschedule_count ≥ 0`, `current_status`, `is_synthetic = TRUE` |
 | `title_records` | 1:1 title summary | `order_id` PK/FK, `commitment_received_at`, `vesting_mismatch`, `estate_trust_poa`, `payoff_requested_at`, `payoff_received_at` |
 | `title_items` | Requirements, exceptions, liens, judgments | `id` PK, `order_id` FK, `item_type` ∈ {REQUIREMENT, EXCEPTION, LIEN, JUDGMENT, TAX_LIEN}, `description`, `status` ∈ {OPEN, CLEARED}, `source` ∈ {GENERATED, EXTRACTED, MANUAL}, `document_upload_id` FK nullable, `opened_at`, `cleared_at` |
 | `tax_records` | 1:1 tax status | `order_id` PK/FK, `tax_cert_requested_at`, `tax_cert_received_at`, `delinquent_amount ≥ 0`, `taxes_due_before_close`, `next_due_date` |

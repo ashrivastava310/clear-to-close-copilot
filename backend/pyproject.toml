@@ -78,6 +78,8 @@ ignore = [
 "tests/**" = ["S101", "PLR2004", "ANN"]
 "migrations/**" = ["ANN", "I"]
 "src/clear_to_close/api/errors.py" = ["BLE001"]
+# Simulation: probabilities are the model's parameters, and random is seeded, not cryptographic.
+"src/clear_to_close/infrastructure/synthetic/**" = ["PLR2004", "S311"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query", "fastapi.Security"]

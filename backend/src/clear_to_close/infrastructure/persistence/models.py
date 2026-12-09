@@ -103,6 +103,7 @@ class OrderModel(TimestampMixin, Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     order_number: Mapped[str] = mapped_column(String(20), unique=True, nullable=False)
+    property_address: Mapped[str] = mapped_column(String(160), nullable=False, server_default="")
     county_id: Mapped[int] = mapped_column(
         ForeignKey("counties.id", ondelete=_RESTRICT), nullable=False, index=True
     )
