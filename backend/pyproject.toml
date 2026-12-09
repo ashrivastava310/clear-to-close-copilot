@@ -1,0 +1,116 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clear-to-close"
+version = "0.1.0"
+description = "Clear-to-Close Copilot: AI closing-risk prediction for mortgage operations (synthetic data only)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1.0",
+  "uvicorn[standard]>=0.32,<1.0",
+  "pydantic>=2.9,<3.0",
+  "pydantic-settings>=2.6,<3.0",
+  "sqlalchemy>=2.0.36,<2.1",
+  "alembic>=1.14,<2.0",
+  "python-multipart>=0.0.18",
+]
+
+[project.optional-dependencies]
+# Added in their phases; listed here so the plan is visible.
+ml = [
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "scikit-learn>=1.5",
+  "lightgbm>=4.5",
+  "shap>=0.46",
+  "joblib>=1.4",
+]
+data = ["faker>=30.0", "reportlab>=4.2", "pdfplumber>=0.11"]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "httpx>=0.28",
+  "mypy>=1.13",
+  "ruff>=0.8",
+  "pre-commit>=4.0",
+  "pip-audit>=2.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ---------------------------------------------------------------- Ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes
+  "I",        # isort
+  "N",        # pep8-naming
+  "UP",       # pyupgrade
+  "B",        # bugbear
+  "S",        # bandit (security)
+  "C4",       # comprehensions
+  "SIM",      # simplify
+  "RET",      # return
+  "PTH",      # use pathlib
+  "PL",       # pylint subset
+  "RUF",      # ruff-specific
+  "T20",      # no print
+  "BLE",      # no blind except
+  "ANN",      # annotations
+  "DTZ",      # timezone-aware datetimes only
+]
+ignore = [
+  "PLR0913",  # many args is fine for constructors with injected ports
+  "ANN401",   # Any is allowed in narrowly justified places
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "ANN"]
+"migrations/**" = ["ANN", "I"]
+"src/clear_to_close/api/errors.py" = ["BLE001"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query", "fastapi.Security"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["clear_to_close"]
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["lightgbm.*", "shap.*", "sklearn.*", "joblib.*", "reportlab.*", "pdfplumber.*", "faker.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers --cov=clear_to_close --cov-report=term-missing"
+markers = [
+  "integration: tests that use the database or HTTP stack",
+]
+filterwarnings = [
+  "error::DeprecationWarning:clear_to_close.*",
+  "ignore:Using `httpx` with `starlette.testclient`:DeprecationWarning",
+]
+
+[tool.coverage.run]
+branch = true
+omit = ["*/migrations/*"]

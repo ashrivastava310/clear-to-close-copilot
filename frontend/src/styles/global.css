@@ -1,0 +1,75 @@
+/* Base styles. A component library (Tailwind + shadcn/ui) is added with the first UI module. */
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: #1f2933;
+  background: #f5f7fa;
+}
+
+body {
+  margin: 0;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e4e7eb;
+}
+
+.app-header h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.app-main {
+  padding: 2rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #fff4e5;
+  color: #8a4b00;
+}
+
+.card {
+  max-width: 28rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e4e7eb;
+  border-radius: 8px;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+}
+
+.card dt {
+  color: #616e7c;
+}
+
+.card dd {
+  margin: 0;
+}
+
+.muted {
+  color: #616e7c;
+}
+
+.error-message {
+  padding: 1rem;
+  border: 1px solid #f5c2c7;
+  border-radius: 8px;
+  background: #fdecee;
+  color: #842029;
+}

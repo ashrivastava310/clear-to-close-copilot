@@ -1,0 +1,128 @@
+# Clear-to-Close Copilot
+
+AI-powered closing risk prediction for mortgage operations. The system predicts which open
+orders are likely to miss their scheduled closing date, explains why, and recommends the next
+action for the processor.
+
+> **Synthetic data only.** This repository never contains real client, production or
+> Mortgage Connect data. See [DATA_POLICY.md](DATA_POLICY.md).
+
+AAPNA Hackathon 2026 · Track 6 — Mortgage: AI Closing Risk Predictor.
+
+---
+
+## Repository layout
+
+```
+clear-to-close-copilot/
+├── backend/                  Python API, ML and LLM services (Clean Architecture)
+│   ├── src/clear_to_close/
+│   │   ├── domain/           Business concepts and rules. No framework imports.
+│   │   ├── application/      Use cases and ports (interfaces).
+│   │   ├── infrastructure/   Database, ML, LLM, logging, configuration adapters.
+│   │   └── api/              FastAPI: routers, schemas, middleware, error handlers.
+│   ├── migrations/           Alembic database migrations.
+│   └── tests/                Unit and integration tests.
+├── frontend/                 React + TypeScript web app (feature-based structure).
+├── docs/                     Architecture, ADRs, standards, schema, workflow.
+├── .vscode/                  Shared editor settings, debug configs, extensions.
+├── CLAUDE.md                 Rules for AI coding agents working in this repo.
+├── DATA_POLICY.md            Synthetic-data and compliance rules.
+└── SECURITY.md               Security practices.
+```
+
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | Layers, dependency rule, components, request flow |
+| [docs/database-schema.md](docs/database-schema.md) | Tables, relationships, constraints, indexes |
+| [docs/coding-standards.md](docs/coding-standards.md) | Python and TypeScript conventions, SOLID in practice |
+| [docs/development-workflow.md](docs/development-workflow.md) | Branching, commits, reviews, definition of done |
+| [docs/adr/](docs/adr/) | Architecture Decision Records |
+| [SECURITY.md](SECURITY.md) | Secrets, auth, input handling, LLM safety |
+| [DATA_POLICY.md](DATA_POLICY.md) | Data rules every contributor must follow |
+
+## Prerequisites (Windows)
+
+| Tool | Version | Check |
+| --- | --- | --- |
+| Python | 3.11 or 3.12 | `py --version` |
+| Node.js | 20 LTS or newer | `node --version` |
+| Git | any recent | `git --version` |
+| VS Code | latest | install the recommended extensions when prompted |
+
+## Getting started
+
+**Quickest way (Windows):** double-click `scripts\setup.cmd`. It checks Python, Node.js and Git
+(and offers to install any that are missing), creates `.env` with a random API key, installs
+all packages, creates the database, runs the tests and makes the first Git commit.
+Then double-click `scripts\start-dev.cmd` to run the app. Details of each step follow.
+
+### 1. Backend
+
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+
+Copy-Item ..\.env.example ..\.env      # then edit values in .env
+alembic upgrade head                    # creates data\ctc.db with the schema
+uvicorn clear_to_close.api.main:create_app --factory --reload --port 8000
+```
+
+Open http://localhost:8000/docs for the interactive API documentation.
+
+### 2. Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+### 3. Quality checks
+
+```powershell
+# backend (from backend\ with the venv active)
+ruff check .
+ruff format --check .
+mypy src
+pytest
+
+# frontend (from frontend\)
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Or press **Ctrl+Shift+P → Tasks: Run Task** in VS Code and pick a task (needs the `.vscode`
+folder from the editor setup below).
+
+### 4. Editor setup (one time)
+
+The shared VS Code settings, debug configurations, tasks and the pre-commit hook config are
+kept as `.vscode/` and `.pre-commit-config.yaml` at the repository root. Review them, then:
+
+```powershell
+# from the repository root, with the backend venv active
+pre-commit install
+```
+
+Open the folder in VS Code and accept the recommended extensions.
+
+## Project status
+
+| Phase | Status |
+| --- | --- |
+| 0 — Foundation: architecture, standards, structure, cross-cutting concerns | Done |
+| 1 — Synthetic data generator | Next |
+| 2 — Feature pipeline and ML models | Planned |
+| 3 — Scoring, explanation and order APIs | Planned |
+| 4 — React risk queue and order detail | Planned |
+| 5 — LLM services: title reader, action drafter, Ask-the-Copilot | Planned |
+| 6 — Analytics, polish, demo hardening | Planned |
