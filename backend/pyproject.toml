@@ -20,6 +20,8 @@ dependencies = [
   "pandas>=2.2",
   "scikit-learn>=1.5",
   "lightgbm>=4.5",  # explanations use LightGBM's built-in TreeSHAP, so no shap package
+  "httpx>=0.28",    # LLM provider calls (ADR-0010)
+  "pypdf>=5.1",     # text from uploaded title commitments
 ]
 
 [project.optional-dependencies]

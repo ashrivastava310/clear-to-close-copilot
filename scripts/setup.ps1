@@ -124,6 +124,14 @@ Run "Frontend tests" { npm test --silent }
 Ok "frontend packages installed and tests passed"
 Pop-Location
 
+# ------------------------------------------------------------------ editor
+Step "VS Code settings, tasks and pre-commit hooks"
+$vscodeDir = Join-Path $Root ".vscode"
+New-Item -ItemType Directory -Force -Path $vscodeDir | Out-Null
+Copy-Item -Path (Join-Path $Root "config\vscode\*.json") -Destination $vscodeDir -Force
+Copy-Item -Path (Join-Path $Root "config\pre-commit-config.yaml") -Destination (Join-Path $Root ".pre-commit-config.yaml") -Force
+Ok "copied from config\ (the app starts automatically when the folder opens in VS Code)"
+
 # ------------------------------------------------------------------ git
 Step "Git repository"
 if (-not (Test-Path (Join-Path $Root ".git"))) {

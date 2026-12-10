@@ -113,6 +113,23 @@ npm run build
 Or press **Ctrl+Shift+P → Tasks: Run Task** in VS Code and pick a task (needs the `.vscode`
 folder from the editor setup below).
 
+### 5. Optional: local AI model and risk explanation (ADR-0012)
+
+Both are off by default; the app works exactly as before without them.
+
+1. **Risk explanation, no model needed.** In `.env` set `CTC_RISK_EXPLANATION_ENABLED=true` and
+   restart the backend. Each order page shows "Why this order is at risk", written by the
+   offline engine.
+2. **Local model (optional).** Install Ollama for Windows from ollama.com, then:
+
+   ```powershell
+   ollama pull qwen3:8b
+   ```
+
+   In `.env` set `CTC_LLM_PROVIDER=local` and `CTC_LLM_TIMEOUT_SECONDS=120`, then restart the
+   backend. The AI features now show "Local model · qwen3:8b". If Ollama is not running they
+   fall back to the offline engine on their own.
+
 ## Daily workflow
 
 Setup is a one-time step. After that:
@@ -129,8 +146,8 @@ Setup is a one-time step. After that:
 
 ### 4. Editor setup (one time)
 
-The shared VS Code settings, debug configurations, tasks and the pre-commit hook config are
-kept as `.vscode/` and `.pre-commit-config.yaml` at the repository root. Review them, then:
+`scripts\setup.cmd` copies the shared VS Code settings, tasks and pre-commit hooks from
+`config/` into `.vscode/` and `.pre-commit-config.yaml` (see `config/README.md`). Optionally:
 
 ```powershell
 # from the repository root, with the backend venv active
@@ -148,6 +165,7 @@ Open the folder in VS Code and accept the recommended extensions.
 | 1 — Synthetic data generator | Done |
 | 2 — Feature pipeline and ML models | Done |
 | 3 — Scoring, explanation and order APIs | Done |
-| 4 — React risk queue and order detail | Planned |
-| 5 — LLM services: title reader, action drafter, Ask-the-Copilot | Planned |
+| 4 — Approach screen, order dossier with what-if, Ctrl+K order search | Done |
+| 5 — AI features: title commitment reader, email drafts, Ask the Copilot (ADR-0010) | Done |
+| 5b — Local model (Ollama) and plain-English risk explanation, off by default (ADR-0012) | Done |
 | 6 — Analytics, polish, demo hardening | Planned |

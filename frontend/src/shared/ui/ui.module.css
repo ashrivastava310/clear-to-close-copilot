@@ -109,12 +109,12 @@
   transform: translateY(1px);
 }
 .button[data-variant="primary"] {
-  background: var(--brand-600);
-  color: #fff;
-  border: 1px solid var(--brand-600);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
 }
 .button[data-variant="primary"]:hover {
-  background: var(--brand-800);
+  background: var(--accent-strong);
 }
 .button[data-variant="secondary"] {
   background: var(--surface);
@@ -133,13 +133,13 @@
   background: var(--sunk);
 }
 .button[data-variant="onBrand"] {
-  background: #fff;
-  color: var(--ink);
-  border: 1px solid #fff;
+  background: #ffffff;
+  color: #0b1b3f;
+  border: 1px solid #ffffff;
   font-weight: 600;
 }
 .button[data-variant="onBrand"]:hover {
-  background: var(--sunk);
+  background: #f1f3f7;
 }
 .button:disabled {
   opacity: 0.5;

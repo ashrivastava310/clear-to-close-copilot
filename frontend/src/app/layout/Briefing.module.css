@@ -9,7 +9,7 @@
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
-  color: var(--brand-rose);
+  color: var(--on-brand-accent);
   text-transform: uppercase;
 }
 .headline {
@@ -42,4 +42,11 @@
 }
 .action {
   margin-left: auto;
+}
+.briefing[data-compact="true"] {
+  padding-top: 32px;
+  padding-bottom: 104px;
+}
+.briefing[data-compact="true"] .headline {
+  font-size: clamp(26px, 3vw, 34px);
 }

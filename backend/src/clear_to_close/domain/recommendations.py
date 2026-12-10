@@ -16,7 +16,7 @@ class Recommendation:
     resolution: str
 
 
-_PLAYBOOK: dict[str, tuple[str, str]] = {
+PLAYBOOK: dict[str, tuple[str, str]] = {
     "payoff": (
         "Chase the payoff statement",
         "Ask the current lender for a payoff good through the closing date.",
@@ -58,6 +58,6 @@ def recommend(factors: tuple[RiskFactor, ...]) -> tuple[Recommendation, ...]:
         if key and factor.points > 0 and factor.value > 0 and key not in seen:
             seen.append(key)
     return tuple(
-        Recommendation(_PLAYBOOK[key][0], _PLAYBOOK[key][1], key)
+        Recommendation(PLAYBOOK[key][0], PLAYBOOK[key][1], key)
         for key in seen[:MAX_RECOMMENDATIONS]
     )

@@ -7,7 +7,7 @@ export function HouseLineArt({ className }: { className?: string }) {
       height="300"
       viewBox="0 0 560 300"
       fill="none"
-      stroke="var(--brand-rose)"
+      stroke="var(--on-brand-accent)"
       strokeWidth="1.4"
       aria-hidden="true"
     >

@@ -48,14 +48,29 @@ The PoC handles only synthetic data, but it is built with production habits so t
   links to the server log.
 - Interactive API docs (`/docs`) are disabled when `CTC_ENVIRONMENT=production`.
 
-## LLM safety
+## AI features and LLM safety (ADR-0010)
 
-- Text extracted from documents is treated as untrusted data. Prompts clearly separate
-  instructions from document content, and the model's output is validated against a schema.
-- The Copilot can act only through defined tools that call our own use cases; it has no
-  direct database or file-system access.
-- Drafted messages are never sent automatically.
-- Only synthetic data is ever sent to the LLM provider.
+- The default engine is offline (rules, no network). An LLM provider is used only when
+  `CTC_LLM_PROVIDER` and `CTC_LLM_API_KEY` are set in `.env`; any provider failure falls back to
+  the offline engine.
+- Text from documents and questions is untrusted: it is fenced in `<document>`/`<question>`
+  tags and the model is told never to follow instructions inside it. Replies must be JSON and
+  are validated against strict schemas before use.
+- Answers may cite only orders that exist; anything else is dropped by the use case.
+- The Copilot has no tools, database or file-system access: it only sees the rows it is given.
+- Prompts and replies are never logged. Drafted emails are never sent by the system.
+- Only synthetic data is ever sent to an LLM provider.
+- The local provider (ADR-0012) talks only to a model server on this machine: loopback
+  addresses are enforced in settings and in the adapter, and environment proxies are ignored.
+- The risk explanation only puts the model's own score and drivers into words; a reply that
+  quotes a percentage not in the facts is rejected and the offline engine answers.
+
+## Uploads
+
+- `.txt` (UTF-8) and text-based `.pdf` only; size limit `CTC_MAX_UPLOAD_BYTES` (10 MB default).
+- PDF magic bytes are checked; encrypted or over-40-page PDFs are refused.
+- Files are stored under random names in `uploads/` (git-ignored). The caller's file name is
+  reduced to its base name and kept only as metadata. Every reading is audit-logged.
 
 ## Dependencies
 

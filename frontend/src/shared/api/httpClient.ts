@@ -11,6 +11,8 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 interface RequestOptions {
   body?: unknown;
   signal?: AbortSignal;
+  /** "text" returns the raw body (e.g. a .txt download) instead of parsing JSON. */
+  as?: "json" | "text";
 }
 
 const newRequestId = (): string => crypto.randomUUID().replace(/-/g, "");
@@ -18,7 +20,7 @@ const newRequestId = (): string => crypto.randomUUID().replace(/-/g, "");
 async function request<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {
   const requestId = newRequestId();
   const headers: Record<string, string> = {
-    Accept: "application/json",
+    Accept: options.as === "text" ? "text/plain" : "application/json",
     "X-API-Key": env.apiKey,
     "X-Request-ID": requestId,
   };
@@ -43,7 +45,13 @@ async function request<T>(method: Method, path: string, options: RequestOptions 
   }
 
   const text = await response.text();
-  const body: unknown = text ? JSON.parse(text) : undefined;
+  if (response.ok && options.as === "text") return text as T;
+  let body: unknown;
+  try {
+    body = text ? JSON.parse(text) : undefined;
+  } catch {
+    body = undefined;
+  }
   if (!response.ok) {
     throw toApiError(response.status, body, response.headers.get("X-Request-ID") ?? requestId);
   }
@@ -52,6 +60,8 @@ async function request<T>(method: Method, path: string, options: RequestOptions 
 
 export const http = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>("GET", path, signal ? { signal } : {}),
+  getText: (path: string, signal?: AbortSignal) =>
+    request<string>("GET", path, signal ? { signal, as: "text" } : { as: "text" }),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, { body }),
   put: <T>(path: string, body?: unknown) => request<T>("PUT", path, { body }),
   patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, { body }),

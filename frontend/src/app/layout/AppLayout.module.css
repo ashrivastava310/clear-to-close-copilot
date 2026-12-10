@@ -5,7 +5,7 @@
   overflow: hidden;
 }
 .header {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--on-brand-line);
   position: relative;
   z-index: 1;
 }
@@ -32,6 +32,14 @@
   gap: var(--space-5);
   font-size: 14px;
 }
+.askShort {
+  display: none;
+}
+@media (max-width: 1180px) {
+  .askShort {
+    display: inline;
+  }
+}
 .navLink {
   color: var(--on-brand-muted);
   text-decoration: none;
@@ -57,22 +65,22 @@
   min-width: 280px;
   height: 40px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--on-brand-line);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f6e0df;
+  background: var(--on-brand-fill);
+  color: var(--on-brand-muted);
   font: 400 13px var(--font-ui);
   cursor: pointer;
   transition: background var(--dur-fast) ease;
 }
 .ask:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--on-brand-fill-strong);
 }
 .kbd {
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--on-brand-line);
   border-radius: 4px;
   padding: 1px 6px;
 }
@@ -80,16 +88,31 @@
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: #f3d08a;
-  border: 1px dashed #c9a55a;
+  color: var(--gold);
+  border: 1px dashed rgba(255, 210, 122, 0.6);
   border-radius: 4px;
   padding: 4px 8px;
+}
+.iconButton {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--on-brand-line);
+  border-radius: 10px;
+  background: var(--on-brand-fill);
+  color: var(--on-brand);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+.iconButton:hover {
+  background: var(--on-brand-fill-strong);
 }
 .avatar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--on-brand-fill-strong);
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -101,6 +124,23 @@
   bottom: -40px;
   opacity: 0.22;
   pointer-events: none;
+}
+/* Mid widths: tighten spacing and shorten the search button so the header stays on one line. */
+@media (max-width: 1180px) {
+  .headerInner {
+    gap: var(--space-4);
+  }
+  .ask {
+    min-width: 0;
+  }
+  .askLong {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .stamp {
+    display: none;
+  }
 }
 @media (max-width: 820px) {
   .ask {

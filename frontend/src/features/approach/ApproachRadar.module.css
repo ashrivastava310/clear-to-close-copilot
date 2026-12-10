@@ -1,0 +1,134 @@
+.section {
+  margin-top: var(--space-7);
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+.head h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.hint {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.frame {
+  position: relative;
+  height: 340px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  bottom: 30px;
+}
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  opacity: 0.5;
+}
+.band[data-tier="HIGH"] {
+  background: var(--risk-high-tint);
+}
+.band[data-tier="MEDIUM"] {
+  background: var(--risk-medium-tint);
+}
+.bandLabel {
+  position: absolute;
+  left: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.closing {
+  position: absolute;
+  right: 4%;
+  top: 0;
+  bottom: 28px;
+  border-left: 2px dashed var(--link);
+}
+.closingLabel {
+  position: absolute;
+  right: calc(4% + 10px);
+  top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+.plot {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 14px;
+  bottom: 30px;
+}
+.dot {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  transform: translate(-50%, -50%);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) ease;
+}
+.dot:hover,
+.dot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.35);
+  box-shadow: 0 0 0 6px rgba(31, 35, 40, 0.08);
+  z-index: 2;
+}
+.dot[data-tier="HIGH"] {
+  background: var(--risk-high);
+}
+.dot[data-tier="MEDIUM"] {
+  background: var(--risk-medium);
+}
+.dot[data-tier="LOW"] {
+  background: var(--risk-low);
+}
+.dot[data-dim="true"] {
+  opacity: 0.2;
+}
+.label {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.axis {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: 28px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.tick {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.tick:first-child {
+  transform: none;
+}
+.tick:last-child {
+  transform: translateX(-100%);
+}

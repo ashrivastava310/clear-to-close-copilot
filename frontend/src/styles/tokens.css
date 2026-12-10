@@ -1,33 +1,45 @@
 /* Design tokens — the only place colours, fonts and sizes are defined (docs/design-system.md). */
 :root {
-  /* Brand (chrome only, never data) */
-  --brand-900: #6b1418;
-  --brand-800: #8e1b1f;
-  --brand-600: #a4161a;
-  --brand-500: #b3201f;
-  --brand-rose: #f4b4b0;
-  --brand-band: radial-gradient(
-    120% 140% at 85% 0%,
-    var(--brand-500) 0%,
-    var(--brand-800) 45%,
-    var(--brand-900) 100%
-  );
+  color-scheme: light;
+
+  /* Brand: navy and royal blue (chrome only, never data). Crimson is reserved for risk. */
+  --brand-900: #071737;
+  --brand-800: #0b1f4d;
+  --brand-600: #2347c9;
+  --brand-500: #2f5bea;
+  /* Light mode: band and hero use the Mortgage Connect maroon. Midnight keeps navy (ADR-0011). */
+  --brand-band: radial-gradient(120% 150% at 85% 0%, #b3201f 0%, #8e1b1f 45%, #6b1418 100%);
+  --brand-hero:
+    radial-gradient(120% 120% at 100% 0%, rgba(255, 150, 140, 0.35) 0%, transparent 55%),
+    linear-gradient(140deg, #7a171b 0%, #a4161a 60%, #b3201f 100%);
+  --brand-mark: #8e1b1f;
   --on-brand: #ffffff;
   --on-brand-muted: #f1d4d3;
+  --on-brand-accent: #f4b4b0;
+  --on-brand-line: rgba(255, 255, 255, 0.14);
+  --on-brand-fill: rgba(255, 255, 255, 0.08);
+  --on-brand-fill-strong: rgba(255, 255, 255, 0.16);
   --gold: #ffd27a;
 
-  /* Neutrals */
-  --bg: #f6f6f7;
-  --surface: #ffffff;
-  --sunk: #eff0f2;
-  --line: #e3e5e8;
-  --line-strong: #cdd1d6;
-  --ink: #1f2328;
-  --ink-2: #4b5563;
-  --ink-3: #667085;
-  --link: #3e5c76;
+  /* Interactive accent (links, focus, selection, primary buttons) */
+  --accent: #2f5bea;
+  --accent-strong: #2347c9;
+  --accent-tint: #e8eefe;
+  --on-accent: #ffffff;
 
-  /* Risk signals */
+  /* Neutrals: soft blue-grey */
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --sunk: #eef1f6;
+  --line: #e3e8f2;
+  --line-strong: #cbd3e1;
+  --ink: #0b1b3f;
+  --ink-2: #3e4c6b;
+  --ink-3: #5b6b8c;
+  --link: #2347c9;
+  --scrim: rgba(7, 15, 36, 0.5);
+
+  /* Risk signals (crimson = high) */
   --risk-high: #d92d20;
   --risk-high-tint: #fee4e2;
   --risk-high-text: #b42318;
@@ -39,14 +51,14 @@
   --risk-low-text: #11634e;
 
   /* Delay causes */
-  --cause-title: #2e4a63;
-  --cause-title-tint: #e4ecf3;
+  --cause-title: #2b4a7a;
+  --cause-title-tint: #e6edf8;
   --cause-conditions: #0f6a80;
   --cause-conditions-tint: #ddf1f5;
   --cause-taxes: #6a47b8;
   --cause-taxes-tint: #eee8fa;
-  --cause-documents: #4b5563;
-  --cause-documents-tint: #eff0f2;
+  --cause-documents: #3e4c6b;
+  --cause-documents-tint: #eef1f6;
 
   /* Type */
   --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
@@ -64,7 +76,8 @@
   --radius-tag: 4px;
   --radius-control: 8px;
   --radius-panel: 12px;
-  --shadow-overlay: 0 30px 80px rgba(31, 35, 40, 0.35);
+  --shadow-overlay: 0 30px 80px rgba(11, 27, 63, 0.3);
+  --shadow-card: 0 1px 2px rgba(11, 27, 63, 0.04), 0 8px 24px rgba(11, 27, 63, 0.05);
   --page-max: 1360px;
   --gutter: 40px;
 
@@ -73,6 +86,50 @@
   --dur-fast: 160ms;
   --dur-base: 200ms;
   --dur-slow: 350ms;
+}
+
+/* Midnight: the dark theme (ADR-0011). Set on <html data-theme="dark">. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand-band: radial-gradient(120% 150% at 85% 0%, #1e3fa8 0%, #0b1f4d 45%, #050c1e 100%);
+  --brand-hero:
+    radial-gradient(120% 120% at 100% 0%, rgba(125, 155, 255, 0.45) 0%, transparent 55%),
+    linear-gradient(140deg, #1b3db5 0%, #2f5bea 60%, #4a72ff 100%);
+  --brand-mark: #0b1f4d;
+  --on-brand-muted: #c9d5f5;
+  --on-brand-accent: #a9bcf5;
+  --accent: #5b82ff;
+  --accent-strong: #7d9bff;
+  --accent-tint: #16275a;
+  --bg: #070f24;
+  --surface: #0e1a38;
+  --sunk: #0a1430;
+  --line: #1e2c52;
+  --line-strong: #2a3b6a;
+  --ink: #e8eeff;
+  --ink-2: #b4c1e0;
+  --ink-3: #8fa0c6;
+  --link: #8faaff;
+  --scrim: rgba(2, 6, 18, 0.7);
+  --risk-high: #ff6b70;
+  --risk-high-tint: #3a1525;
+  --risk-high-text: #ff9a9d;
+  --risk-medium: #f0a050;
+  --risk-medium-tint: #3a2a12;
+  --risk-medium-text: #f5bc7e;
+  --risk-low: #2cc4a8;
+  --risk-low-tint: #0e3330;
+  --risk-low-text: #6fe0c8;
+  --cause-title: #9db4e6;
+  --cause-title-tint: #1a2a4a;
+  --cause-conditions: #5cc8dc;
+  --cause-conditions-tint: #0f2f3a;
+  --cause-taxes: #b49cf0;
+  --cause-taxes-tint: #2a2050;
+  --cause-documents: #b4c1e0;
+  --cause-documents-tint: #1a2440;
+  --shadow-overlay: 0 30px 80px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 @media (max-width: 720px) {

@@ -13,12 +13,18 @@ interface BriefingProps {
   headline: ReactNode;
   figures?: BriefingFigure[];
   action?: ReactNode;
+  /** A short greeting instead of a full headline; leaves room for content that overlaps the band. */
+  compact?: boolean;
 }
 
 /** The plain-English briefing at the top of a page, shown inside the brand band. */
-export function Briefing({ overline, headline, figures = [], action }: BriefingProps) {
+export function Briefing({ overline, headline, figures = [], action, compact }: BriefingProps) {
   return (
-    <section className={`page ${styles.briefing}`} aria-label="Briefing">
+    <section
+      className={`page ${styles.briefing}`}
+      data-compact={compact ? "true" : undefined}
+      aria-label="Briefing"
+    >
       <p className={styles.overline}>{overline}</p>
       <h1 className={styles.headline}>{headline}</h1>
       {(figures.length > 0 || action) && (

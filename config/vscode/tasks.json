@@ -21,7 +21,7 @@
     {
       "label": "backend: run API",
       "type": "shell",
-      "command": ".venv\\Scripts\\python -m alembic upgrade head && .venv\\Scripts\\python -m uvicorn clear_to_close.api.main:create_app --factory --reload --port 8000",
+      "command": ".venv\\Scripts\\python -m pip install --quiet --disable-pip-version-check -e .[dev,sqlserver] && .venv\\Scripts\\python -m alembic upgrade head && .venv\\Scripts\\python -m uvicorn clear_to_close.api.main:create_app --factory --reload --port 8000",
       "options": {
         "cwd": "${workspaceFolder}/backend"
       },
@@ -36,7 +36,7 @@
           "regexp": "^__never__$"
         },
         "background": {
-          "activeBegin": "Running upgrade|Will assume|Started reloader",
+          "activeBegin": ".",
           "activeEnd": "Application startup complete"
         }
       }
@@ -44,7 +44,7 @@
     {
       "label": "frontend: dev server",
       "type": "shell",
-      "command": "npm run dev",
+      "command": "npm install --no-audit --no-fund --silent && npm run dev",
       "options": {
         "cwd": "${workspaceFolder}/frontend"
       },
@@ -59,7 +59,7 @@
           "regexp": "^__never__$"
         },
         "background": {
-          "activeBegin": "VITE",
+          "activeBegin": ".",
           "activeEnd": "Local:"
         }
       }

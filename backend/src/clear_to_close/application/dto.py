@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 
-from clear_to_close.domain.enums import DelayCause
+from clear_to_close.domain.enums import DelayCause, TitleItemType
 from clear_to_close.domain.recommendations import Recommendation
 from clear_to_close.domain.risk import RiskTier
 from clear_to_close.domain.scoring import RiskFactor
@@ -97,3 +97,123 @@ class WhatIfResult:
     after: float
     tier_after: RiskTier
     factors_after: tuple[RiskFactor, ...]
+
+
+# ------------------------------------------------------------------ AI features (ADR-0010)
+
+
+@dataclass(frozen=True, slots=True)
+class ExtractedTitleItem:
+    """One item an engine read from a title commitment."""
+
+    item_type: TitleItemType
+    description: str
+    amount: Decimal | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class TitleReading:
+    """What an engine found in one commitment."""
+
+    items: tuple[ExtractedTitleItem, ...]
+    engine: str
+
+
+@dataclass(frozen=True, slots=True)
+class TitleReadResult:
+    """Outcome of reading a commitment for an order."""
+
+    order_number: str
+    document_id: int
+    file_name: str
+    items: tuple[ExtractedTitleItem, ...]
+    new_items: int
+    engine: str
+    probability_before: float | None
+    probability_after: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class DraftRequest:
+    """Facts an engine needs to draft one follow-up email."""
+
+    order_number: str
+    property_address: str
+    scheduled_close: date
+    days_to_close: int
+    processor: str
+    resolution: str
+    action_title: str
+    issues: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class EmailDraft:
+    """A follow-up email for the processor to review. Never sent by the system."""
+
+    recipient: str
+    subject: str
+    body: str
+    engine: str
+
+
+@dataclass(frozen=True, slots=True)
+class CopilotAnswer:
+    """An answer grounded in the open-order data, with the orders it refers to."""
+
+    answer: str
+    order_numbers: tuple[str, ...]
+    engine: str
+
+
+@dataclass(frozen=True, slots=True)
+class CommitmentFacts:
+    """Order facts used to render a synthetic sample commitment."""
+
+    order_number: str
+    property_address: str
+    county: str
+    state: str
+    loan_amount: Decimal
+    loan_purpose: str
+    open_items: tuple[tuple[TitleItemType, str], ...]
+
+
+# ------------------------------------------------------------------ Risk explanation (ADR-0012)
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceNote:
+    """A short, approved piece of mortgage reference knowledge with where it comes from."""
+
+    key: str
+    title: str
+    source: str
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
+class ExplanationRequest:
+    """Facts an engine may use to explain one order's risk. Scores come from the risk model."""
+
+    order_number: str
+    scheduled_close: date
+    days_to_close: int
+    probability: float
+    tier: RiskTier
+    base_rate: float
+    cause: DelayCause
+    drivers: tuple[RiskFactor, ...]
+    next_moves: tuple[str, ...]
+    notes: tuple[ReferenceNote, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class RiskExplanation:
+    """Plain-English reasons an order is at risk, and the first thing to do about it."""
+
+    order_number: str
+    summary: str
+    next_step: str
+    sources: tuple[ReferenceNote, ...]
+    engine: str

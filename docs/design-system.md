@@ -7,42 +7,40 @@ Tokens live in `frontend/src/styles/tokens.css` — never hard-code a colour or 
 ## Principles
 
 1. **Read like a briefing.** Lead with one plain-English sentence, then the detail.
-2. **Lines, not boxes.** Lists use 1 px rules. Panels are reserved for drafts, overlays and the radar.
+2. **Lines for lists, tiles for summaries.** Lists use 1 px rules; the Approach overview is a
+   bento grid of tiles (one hero tile with the story, small tiles with the numbers behind it).
 3. **Never colour alone.** Every risk value shows a number, a word (HIGH / MEDIUM / LOW) and a colour.
 4. **One obvious next step** per screen, as a labelled button.
 5. **Motion explains change.** Animate only when a value changes; respect `prefers-reduced-motion`.
 
 ## Colour
 
-Inspired by the account's crimson, white and charcoal palette. The client's logo and name are
-not used (DATA_POLICY.md).
+Modern fintech: the Mortgage Connect maroon for the brand band and hero tile in Light mode, navy and royal blue in Midnight, royal-blue accents in both, soft blue-grey neutrals, and crimson kept
+for risk only (ADR-0011). Two themes, **Light** and **Midnight** (dark), switched from the header
+and remembered per browser; the first visit follows the operating system setting.
 
-| Token | Hex | Use |
-| --- | --- | --- |
-| `--brand-900` | `#6B1418` | Brand band gradient edge |
-| `--brand-800` | `#8E1B1F` | Brand band, logo mark |
-| `--brand-600` | `#A4161A` | Primary buttons |
-| `--brand-500` | `#B3201F` | Brand band highlight |
-| `--brand-rose` | `#F4B4B0` | Illustration lines on the band |
-| `--gold` | `#FFD27A` | Emphasis words on the band |
-| `--bg` | `#F6F6F7` | Page background (Mist) |
-| `--surface` | `#FFFFFF` | Panels, rows on hover |
-| `--sunk` | `#EFF0F2` | Code, traces, pressed states |
-| `--line` | `#E3E5E8` | Rules and borders |
-| `--ink` | `#1F2328` | Text (Charcoal) |
-| `--ink-2` | `#4B5563` | Secondary text (Slate) |
-| `--ink-3` | `#667085` | Captions, axis labels |
-| `--link` | `#3E5C76` | Links, focus ring (Steel) |
-| `--risk-high` / `-tint` / `-text` | `#D92D20` / `#FEE4E2` / `#B42318` | High risk |
-| `--risk-medium` / `-tint` / `-text` | `#B26A00` / `#FCEFD6` / `#8A5200` | Medium risk |
-| `--risk-low` / `-tint` / `-text` | `#177A61` / `#DDF2EA` / `#11634E` | Low risk |
+| Token | Light | Midnight | Use |
+| --- | --- | --- | --- |
+| `--brand-band` | Maroon `#B3201F` → `#8E1B1F` → `#6B1418` | Navy `#1E3FA8` → `#0B1F4D` → `#050C1E` | Header band behind every page |
+| `--brand-hero` | Maroon gradient | Royal-blue gradient | Approach briefing tile |
+| `--brand-mark` | `#8E1B1F` | `#0B1F4D` | Logo mark |
+| `--accent` / `-strong` / `-tint` | `#2F5BEA` / `#2347C9` / `#E8EEFE` | `#5B82FF` / `#7D9BFF` / `#16275A` | Primary buttons, selection, focus |
+| `--gold` | `#FFD27A` | same | Emphasis words on the band and hero tile |
+| `--bg` | `#F4F6FA` | `#070F24` | Page background |
+| `--surface` | `#FFFFFF` | `#0E1A38` | Cards, tiles, dialogs |
+| `--sunk` | `#EEF1F6` | `#0A1430` | Pressed and inset states |
+| `--line` / `-strong` | `#E3E8F2` / `#CBD3E1` | `#1E2C52` / `#2A3B6A` | Rules and borders |
+| `--ink` / `-2` / `-3` | `#0B1B3F` / `#3E4C6B` / `#5B6B8C` | `#E8EEFF` / `#B4C1E0` / `#8FA0C6` | Text, secondary, captions |
+| `--link` | `#2347C9` | `#8FAAFF` | Links |
+| `--risk-high` / `-tint` / `-text` | `#D92D20` / `#FEE4E2` / `#B42318` | `#FF6B70` / `#3A1525` / `#FF9A9D` | High risk (crimson) |
+| `--risk-medium` / `-tint` / `-text` | `#B26A00` / `#FCEFD6` / `#8A5200` | `#F0A050` / `#3A2A12` / `#F5BC7E` | Medium risk |
+| `--risk-low` / `-tint` / `-text` | `#177A61` / `#DDF2EA` / `#11634E` | `#2CC4A8` / `#0E3330` / `#6FE0C8` | Low risk |
 
-Crimson is brand only (band, logo, primary button) and never encodes data. High risk is a
-brighter red and is always labelled.
+Blue never encodes risk, and red never decorates chrome. High risk is always labelled with a
+number and a word as well as colour.
 
-**Delay causes** each have an icon and a soft tag: Title (house, `#2E4A63` on `#E4ECF3`),
-Conditions (clipboard, `#0F6A80` on `#DDF1F5`), Taxes (building, `#6A47B8` on `#EEE8FA`),
-Documents (file, `#4B5563` on `#EFF0F2`), On track (check, low-risk colours).
+**Delay causes** each have an icon and a soft tag (`--cause-*` tokens, both themes): Title
+(house), Conditions (clipboard), Taxes (building), Documents (file), On track (check).
 
 ## Type
 

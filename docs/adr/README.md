@@ -11,5 +11,8 @@
 | [0007](0007-react-feature-based-frontend.md) | Feature-based React frontend | Accepted |
 | [0008](0008-design-direction.md) | Design direction “Approach” with crimson brand palette | Accepted |
 | [0009](0009-sql-server-localdb.md) | SQL Server LocalDB as the development database | Accepted |
+| [0010](0010-ai-assistant-engines.md) | AI assistant engines: offline by default, LLM optional | Accepted |
+| [0011](0011-navy-fintech-theme.md) | Navy and royal-blue fintech theme with Midnight dark mode | Accepted |
+| [0012](0012-local-model-and-risk-explanation.md) | Local open-weights model and the plain-English risk explanation | Accepted |
 
 New ADR: copy the newest file, increment the number, keep it short.

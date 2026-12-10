@@ -10,7 +10,7 @@ import re
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,11 +47,22 @@ class LogFormat(StrEnum):
 
 
 class LlmProvider(StrEnum):
-    """Supported LLM providers (phase 5)."""
+    """Engine behind the AI features (ADR-0010).
 
+    ``offline`` uses built-in rules: no network, no key, always available. ``disabled`` is the
+    old name for the same thing and is kept so existing .env files still work. ``local`` is an
+    open-weights model served on this machine by Ollama (ADR-0012): no key, nothing leaves it.
+    """
+
+    OFFLINE = "offline"
     DISABLED = "disabled"
     AZURE_OPENAI = "azure_openai"
     ANTHROPIC = "anthropic"
+    LOCAL = "local"
+
+
+_NOT_EXTERNAL = frozenset({LlmProvider.OFFLINE, LlmProvider.DISABLED, LlmProvider.LOCAL})
+LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
 class Settings(BaseSettings):
@@ -92,10 +103,18 @@ class Settings(BaseSettings):
     upload_dir: Path = REPO_ROOT / "uploads"
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0, le=50 * 1024 * 1024)
 
-    llm_provider: LlmProvider = LlmProvider.DISABLED
+    llm_provider: LlmProvider = LlmProvider.OFFLINE
     llm_api_key: SecretStr | None = None
+    # Azure OpenAI resource URL, e.g. https://my-resource.openai.azure.com (HTTPS only).
     llm_endpoint: str | None = None
+    # Anthropic model id, or the Azure OpenAI deployment name.
     llm_model: str | None = None
+    llm_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
+    # Local model server (ADR-0012). Must be on this machine: loopback addresses only.
+    llm_local_url: str = "http://127.0.0.1:11434"
+
+    # Plain-English "why is this order at risk" on the order page (ADR-0012). Off by default.
+    risk_explanation_enabled: bool = False
 
     @field_validator("log_level")
     @classmethod
@@ -155,10 +174,37 @@ class Settings(BaseSettings):
         """URL of the server's master database, used only to create our own database."""
         return "mssql+pyodbc:///?odbc_connect=" + quote_plus(self.sqlserver_odbc("master"))
 
+    @property
+    def llm_is_external(self) -> bool:
+        """True when the AI features call an external LLM provider."""
+        return self.llm_provider not in _NOT_EXTERNAL
+
+    @property
+    def llm_is_local(self) -> bool:
+        """True when the AI features use a model served on this machine."""
+        return self.llm_provider is LlmProvider.LOCAL
+
+    @field_validator("llm_local_url")
+    @classmethod
+    def _loopback_only(cls, value: str) -> str:
+        url = urlsplit(value)
+        if url.scheme not in {"http", "https"} or url.hostname not in LOOPBACK_HOSTS:
+            raise ValueError(
+                "CTC_LLM_LOCAL_URL must point at this machine, e.g. http://127.0.0.1:11434."
+            )
+        return value.rstrip("/")
+
     @model_validator(mode="after")
     def _llm_settings_complete(self) -> Settings:
-        if self.llm_provider is not LlmProvider.DISABLED and self.llm_api_key is None:
-            raise ValueError("CTC_LLM_API_KEY is required when CTC_LLM_PROVIDER is enabled.")
+        if not self.llm_is_external:
+            return self
+        if self.llm_api_key is None or not self.llm_api_key.get_secret_value().strip():
+            raise ValueError("CTC_LLM_API_KEY is required when CTC_LLM_PROVIDER is not offline.")
+        if self.llm_provider is LlmProvider.AZURE_OPENAI:
+            if not self.llm_endpoint or not self.llm_endpoint.startswith("https://"):
+                raise ValueError("CTC_LLM_ENDPOINT must be the https:// URL of the Azure resource.")
+            if not self.llm_model:
+                raise ValueError("CTC_LLM_MODEL must name the Azure OpenAI deployment.")
         return self
 
     @property

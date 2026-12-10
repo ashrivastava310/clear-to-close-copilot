@@ -1,0 +1,111 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.drop {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+  padding: var(--space-4);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+.drop[data-dragging="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+.drop[data-busy="true"] {
+  opacity: 0.7;
+}
+.dropIcon {
+  color: var(--accent);
+  margin-top: 2px;
+}
+.dropText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.dropText b {
+  color: var(--ink);
+  font-size: 15px;
+}
+.actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.result {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  padding: var(--space-4);
+}
+.summary {
+  margin: 0 0 var(--space-3);
+  font-size: 15px;
+}
+.new {
+  color: var(--accent-strong);
+}
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.item {
+  display: grid;
+  grid-template-columns: 104px 1fr auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.type {
+  font: 600 11px/1.6 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cause-title);
+}
+.type[data-type="LIEN"],
+.type[data-type="JUDGMENT"],
+.type[data-type="TAX_LIEN"] {
+  color: var(--risk-high-text);
+}
+.amount {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.meta {
+  margin: var(--space-3) 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+@media (max-width: 640px) {
+  .drop {
+    grid-template-columns: 1fr;
+  }
+  .actions {
+    grid-column: 1;
+  }
+  .item {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

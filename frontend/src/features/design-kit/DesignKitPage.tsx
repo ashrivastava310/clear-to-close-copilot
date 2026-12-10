@@ -7,8 +7,8 @@ import { Button, CauseTag, RiskBadge, RiskValue } from "@/shared/ui";
 import styles from "./DesignKitPage.module.css";
 
 const SWATCHES = [
-  ["Crimson", "--brand-800"],
-  ["Primary", "--brand-600"],
+  ["Navy", "--brand-800"],
+  ["Royal", "--brand-500"],
   ["Mist", "--bg"],
   ["White", "--surface"],
   ["Line", "--line"],

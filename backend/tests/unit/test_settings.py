@@ -56,3 +56,28 @@ def test_sqlserver_database_name_is_validated(tmp_path: Path, bad: str) -> None:
 def test_sqlserver_host_rejects_connection_string_injection(tmp_path: Path) -> None:
     with pytest.raises(ValidationError):
         make_settings(tmp_path, sqlserver_host="(localdb)\\x;DATABASE=master")
+
+
+def test_llm_defaults_to_offline_engine(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path)
+    assert settings.llm_provider.value == "offline"
+    assert not settings.llm_is_external
+
+
+def test_azure_openai_requires_https_endpoint_and_deployment(tmp_path: Path) -> None:
+    with pytest.raises(ValidationError, match="CTC_LLM_ENDPOINT"):
+        make_settings(
+            tmp_path, llm_provider="azure_openai", llm_api_key="k" * 20, llm_endpoint="http://x"
+        )
+    with pytest.raises(ValidationError, match="CTC_LLM_MODEL"):
+        make_settings(
+            tmp_path,
+            llm_provider="azure_openai",
+            llm_api_key="k" * 20,
+            llm_endpoint="https://example.openai.azure.com",
+        )
+
+
+def test_llm_key_is_secret(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path, llm_provider="anthropic", llm_api_key="sk-secret-value-123")
+    assert "sk-secret-value-123" not in repr(settings)

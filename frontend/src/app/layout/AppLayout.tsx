@@ -1,11 +1,15 @@
 import { Sparkles } from "lucide-react";
+import { useCallback, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
+
+import { CommandPalette, useCommandPaletteShortcut } from "@/features/command-palette";
 
 import { HouseLineArt, Logo } from "@/shared/ui";
 
 import { BandSlotProvider } from "./bandSlot";
 import { useBandSlot } from "./bandSlotContext";
 import styles from "./AppLayout.module.css";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
   { to: "/", label: "Approach", end: true },
@@ -14,7 +18,7 @@ const NAV = [
   { to: "/kit", label: "Design kit", end: false },
 ];
 
-function Header() {
+function Header({ onAsk }: { onAsk: () => void }) {
   return (
     <header className={styles.header}>
       <div className={`page ${styles.headerInner}`}>
@@ -30,12 +34,20 @@ function Header() {
           ))}
         </nav>
         <span className={styles.spacer} />
-        <button type="button" className={styles.ask} aria-keyshortcuts="Control+K Meta+K">
-          <Sparkles size={16} color="var(--brand-rose)" aria-hidden="true" />
-          Ask the Copilot or find an order
+        <button
+          type="button"
+          className={styles.ask}
+          aria-keyshortcuts="Control+K Meta+K"
+          aria-label="Ask the Copilot or find an order"
+          onClick={onAsk}
+        >
+          <Sparkles size={16} color="var(--on-brand-accent)" aria-hidden="true" />
+          <span className={styles.askLong}>Ask the Copilot or find an order</span>
+          <span className={styles.askShort}>Ask or find</span>
           <span className={styles.kbd}>Ctrl K</span>
         </button>
         <span className={styles.stamp}>SYNTHETIC DATA</span>
+        <ThemeToggle />
         <span className={styles.avatar} aria-label="Signed in as Dana Ortiz">
           DO
         </span>
@@ -44,22 +56,32 @@ function Header() {
   );
 }
 
-function Band() {
+function Band({ onAsk }: { onAsk: () => void }) {
   const { content } = useBandSlot();
   return (
     <div className={styles.band}>
       <HouseLineArt className={styles.art} />
-      <Header />
+      <Header onAsk={onAsk} />
       {content}
     </div>
   );
 }
 
-/** Crimson brand band (header + the page's briefing) above the routed page. */
+/** Navy brand band (header + the page's briefing) above the routed page. */
 export function AppLayout() {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const togglePalette = useCallback(() => {
+    setPaletteOpen((open) => !open);
+  }, []);
+  const openPalette = useCallback(() => {
+    setPaletteOpen(true);
+  }, []);
+  useCommandPaletteShortcut(togglePalette, openPalette);
+
   return (
     <BandSlotProvider>
-      <Band />
+      <Band onAsk={openPalette} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <main>
         <Outlet />
       </main>

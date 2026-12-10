@@ -39,3 +39,6 @@ frontend/dist/
 Thumbs.db
 .idea/
 .vs/
+
+# Demo videos (large binaries, kept out of git)
+demo/
