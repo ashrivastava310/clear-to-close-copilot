@@ -129,7 +129,7 @@ flowchart LR
 | 3 | Scoring and orders API (done) | `application/use_cases/risk.py`; `/api/v1/briefing`, `/orders`, `/orders/{n}`, `/orders/{n}/what-if`, `/scoring/run` |
 | 4 | Web app | `frontend/src/features/risk-queue`, `features/order-detail` |
 | 5 | LLM services | `LlmClient` adapter, `ExtractTitleCommitment`, `DraftAction`, `AskCopilot` |
-| 6 | Analytics and demo hardening | `/api/v1/analytics`, response cache, demo seed |
+| 6 | Insights and demo hardening (done) | `/api/v1/insights` (cached per scoring run), `cli/warm_demo.py`, `scripts/demo-reset.cmd` |
 
 ## 8. Decisions
 

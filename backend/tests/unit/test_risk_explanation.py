@@ -137,6 +137,7 @@ def test_llm_explanation_is_grounded_and_cites_used_notes() -> None:
         _reply(summary="CTC-05001 has a 95% chance of slipping because of the payoff."),
         _reply(next_step="ok"),
         {"summary": "missing next step entirely, which is not allowed here"},
+        _reply(next_step="Follow the title requirements note."),
     ],
 )
 def test_llm_explanation_rejects_invented_numbers_and_bad_shapes(bad: dict[str, Any]) -> None:
@@ -278,6 +279,11 @@ def test_use_case_unknown_order_is_not_found() -> None:
         ("Check closing_disclosure timing.", "Check closing disclosure timing."),
         ("Chase the payoff today.", "Chase the payoff today."),
         ("Nothing to tidy here.", "Nothing to tidy here."),
+        (
+            "Clear requirements oldest first. Apply the tip from the title requirements note to "
+            "prioritize them.",
+            "Clear requirements oldest first.",
+        ),
     ],
 )
 def test_tidy_removes_asides_about_the_notes(raw: str, clean: str) -> None:

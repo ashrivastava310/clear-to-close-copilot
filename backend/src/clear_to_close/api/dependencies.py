@@ -23,6 +23,7 @@ from clear_to_close.application.use_cases.assistant import (
 )
 from clear_to_close.application.use_cases.check_readiness import CheckReadiness
 from clear_to_close.application.use_cases.explain_risk import ExplainOrderRisk, ExplanationCache
+from clear_to_close.application.use_cases.insights import GetInsights, InsightsCache
 from clear_to_close.application.use_cases.risk import (
     GetBriefing,
     GetOrderDossier,
@@ -37,6 +38,7 @@ from clear_to_close.infrastructure.documents.storage import LocalFileStorage
 from clear_to_close.infrastructure.documents.text import DocumentTextExtractor
 from clear_to_close.infrastructure.knowledge.library import KeywordReferenceLibrary
 from clear_to_close.infrastructure.ml.provider import ActiveModelProvider
+from clear_to_close.infrastructure.persistence.analytics_store import SqlAlchemyAnalyticsStore
 from clear_to_close.infrastructure.persistence.database import (
     create_db_engine,
     create_session_factory,
@@ -59,6 +61,7 @@ class Container:
     assistant: Assistant
     clock: Clock = field(default_factory=SystemClock)
     explanations: ExplanationCache = field(default_factory=dict)
+    insights: InsightsCache = field(default_factory=dict)
 
     @classmethod
     def build(cls, settings: Settings) -> Container:
@@ -223,4 +226,15 @@ def get_explain_order_risk(request: Request) -> ExplainOrderRisk:
         library=KeywordReferenceLibrary(),
         cache=c.explanations,
         enabled=c.settings.risk_explanation_enabled,
+    )
+
+
+def get_insights(request: Request) -> GetInsights:
+    """Insights use case (Phase 6)."""
+    c = get_container(request)
+    return GetInsights(
+        analytics=SqlAlchemyAnalyticsStore(c.session_factory),
+        orders=c.store(),
+        clock=c.clock,
+        cache=c.insights,
     )

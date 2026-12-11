@@ -143,6 +143,8 @@ Setup is a one-time step. After that:
 | Look at the data | SSMS → `(localdb)\MSSQLLocalDB` → Databases → `ClearToCloseCopilot` → Tables |
 | Reset the data | **Ctrl+Shift+P → Tasks: Run Task → data: regenerate data and retrain** |
 | Retrain the model | **Tasks: Run Task → model: retrain and re-score** |
+| Reset the demo (same data every rehearsal) | App running, then double-click `scripts\demo-reset.cmd`, or **Tasks: Run Task → demo: reset data and warm up** |
+| Warm up just before presenting | App running, then double-click `scripts\demo-warmup.cmd`, or **Tasks: Run Task → demo: warm up before presenting**. Opens the riskiest orders once so their explanations show instantly. |
 
 ### 4. Editor setup (one time)
 
@@ -168,4 +170,5 @@ Open the folder in VS Code and accept the recommended extensions.
 | 4 — Approach screen, order dossier with what-if, Ctrl+K order search | Done |
 | 5 — AI features: title commitment reader, email drafts, Ask the Copilot (ADR-0010) | Done |
 | 5b — Local model (Ollama) and plain-English risk explanation, off by default (ADR-0012) | Done |
-| 6 — Analytics, polish, demo hardening | Planned |
+| 6 — Insights page, demo reset and warm-up | Done |
+| 6b — Re-recorded demo video with the current theme | Planned |

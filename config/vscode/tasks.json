@@ -94,6 +94,26 @@
       "problemMatcher": []
     },
     {
+      "label": "demo: reset data and warm up",
+      "detail": "Same synthetic demo data every time, retrained and re-scored, then caches warmed (app must be running)",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python -m clear_to_close.cli.generate_data --reset && .venv\\Scripts\\python -m clear_to_close.cli.train_models && .venv\\Scripts\\python -m clear_to_close.cli.warm_demo",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "demo: warm up before presenting",
+      "detail": "Opens the demo screens once so they load instantly (app must be running)",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python -m clear_to_close.cli.warm_demo",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "model: retrain and re-score",
       "type": "shell",
       "command": ".venv\\Scripts\\python -m clear_to_close.cli.train_models",

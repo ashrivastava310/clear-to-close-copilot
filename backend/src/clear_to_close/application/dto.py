@@ -217,3 +217,105 @@ class RiskExplanation:
     next_step: str
     sources: tuple[ReferenceNote, ...]
     engine: str
+
+
+# ------------------------------------------------------------------ Insights (Phase 6)
+
+
+@dataclass(frozen=True, slots=True)
+class RateRow:
+    """Closed orders in one group and the share of them that closed late."""
+
+    label: str
+    orders: int
+    delayed: int
+
+    @property
+    def delay_rate(self) -> float:
+        """Share of the group's orders that closed late."""
+        return self.delayed / self.orders if self.orders else 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class DelayHistory:
+    """What closed (synthetic) orders tell us about where delays come from."""
+
+    closed_orders: int
+    delayed_orders: int
+    causes: tuple[tuple[DelayCause, int], ...]
+    by_loan_type: tuple[RateRow, ...]
+    by_county: tuple[RateRow, ...]
+    by_processor: tuple[RateRow, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class CalibrationBin:
+    """Held-out orders in one score band: what the model said versus what happened."""
+
+    low: float
+    high: float
+    orders: int
+    predicted: float
+    actual: float
+
+
+@dataclass(frozen=True, slots=True)
+class DriverShare:
+    """How much one feature drives the model overall."""
+
+    feature: str
+    label: str
+    share: float
+
+
+@dataclass(frozen=True, slots=True)
+class ModelQuality:
+    """The active delay model's held-out test results."""
+
+    version: str
+    trained_at: datetime
+    training_orders: int
+    test_orders: int
+    auc: float
+    precision_top_20pct: float
+    brier: float
+    base_delay_rate: float
+    cause_accuracy: float | None
+    cause_baseline: float | None
+    calibration: tuple[CalibrationBin, ...]
+    drivers: tuple[DriverShare, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class WeekRisk:
+    """Open orders scheduled to close in one week, by risk tier."""
+
+    week_start: date
+    high: int
+    medium: int
+    low: int
+    expected_delays: float
+
+
+@dataclass(frozen=True, slots=True)
+class ProcessorLoad:
+    """One processor's open orders and how risky they are."""
+
+    processor: str
+    open_orders: int
+    high: int
+    medium: int
+    low: int
+    average_risk: float
+    historical_delay_rate: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class Insights:
+    """Everything the Insights page shows."""
+
+    as_of: datetime
+    history: DelayHistory
+    model: ModelQuality | None
+    pipeline: tuple[WeekRisk, ...]
+    processors: tuple[ProcessorLoad, ...]

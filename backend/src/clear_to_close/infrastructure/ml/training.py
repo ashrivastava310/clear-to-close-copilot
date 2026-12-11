@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -111,6 +112,36 @@ def _precision_at_top(y_true: np.ndarray, scores: np.ndarray, share: float) -> f
     return float(y_true[top].mean())
 
 
+CALIBRATION_EDGES = (0.0, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0)
+TOP_DRIVERS = 8
+
+
+def calibration_bins(y_true: np.ndarray, scores: np.ndarray) -> list[dict[str, float]]:
+    """Predicted vs actual delay rate per score band on held-out orders (for Insights)."""
+    bins: list[dict[str, float]] = []
+    for low, high in pairwise(CALIBRATION_EDGES):
+        mask = (scores >= low) & ((scores < high) if high < 1 else (scores <= high))
+        if mask.any():
+            bins.append(
+                {
+                    "low": low,
+                    "high": high,
+                    "orders": float(mask.sum()),
+                    "predicted": float(scores[mask].mean()),
+                    "actual": float(y_true[mask].mean()),
+                }
+            )
+    return bins
+
+
+def driver_shares(model: lgb.LGBMClassifier) -> list[dict[str, float | str]]:
+    """Each feature's share of the model's total split gain, largest first."""
+    gains = np.asarray(model.booster_.feature_importance(importance_type="gain"), dtype=float)
+    total = float(gains.sum()) or 1.0
+    ranked = sorted(zip(FEATURE_NAMES, gains, strict=True), key=lambda p: -p[1])
+    return [{"feature": name, "share": float(g / total)} for name, g in ranked[:TOP_DRIVERS]]
+
+
 def train_models(
     session: Session, model_dir: Path, now: datetime, seed: int = 42
 ) -> TrainingResult:
@@ -132,6 +163,12 @@ def train_models(
         "test_brier": float(brier_score_loss(y[split:], test_scores)),
     }
     delay_model = lgb.LGBMClassifier(**params).fit(x, y)
+    # Extra keys for the Insights page (Phase 6); scoring does not use them.
+    insights = {
+        "calibration": calibration_bins(y[split:], test_scores),
+        "drivers": driver_shares(delay_model),
+        "test_rows": float(len(x) - split),
+    }
 
     # Cause model: only delayed orders have a cause.
     mask = y == 1
@@ -163,7 +200,7 @@ def train_models(
                 trained_at=now,
                 is_active=True,
                 artifact_path=delay_path.name,
-                metrics_json={**delay_metrics, "features": list(FEATURE_NAMES)},
+                metrics_json={**delay_metrics, **insights, "features": list(FEATURE_NAMES)},
             ),
             ModelVersionModel(
                 model_name=CAUSE_MODEL,

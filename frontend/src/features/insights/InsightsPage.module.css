@@ -1,0 +1,287 @@
+.page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  padding-bottom: 80px;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+.panel[data-wide] {
+  grid-column: 1 / -1;
+}
+.title {
+  margin: 0;
+}
+.subtitle,
+.muted {
+  margin: -6px 0 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.footnote {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Tier and series colours. Always scoped under this page's own classes: a bare
+   [data-tier] selector is global even in a CSS module and would recolour other pages. */
+.swatch[data-tier="HIGH"],
+.stack > [data-tier="HIGH"],
+.mix > [data-tier="HIGH"] {
+  background: var(--risk-high);
+}
+.swatch[data-tier="MEDIUM"],
+.stack > [data-tier="MEDIUM"],
+.mix > [data-tier="MEDIUM"] {
+  background: var(--risk-medium);
+}
+.swatch[data-tier="LOW"],
+.stack > [data-tier="LOW"],
+.mix > [data-tier="LOW"] {
+  background: var(--risk-low);
+}
+.swatch[data-series="said"],
+.pairBar[data-series="said"] {
+  background: var(--accent);
+}
+.swatch[data-series="happened"],
+.pairBar[data-series="happened"] {
+  background: var(--ink-3);
+}
+
+/* weekly columns */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+  height: 220px;
+  padding-top: var(--space-3);
+}
+.column {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  justify-items: center;
+  align-items: end;
+  gap: 4px;
+  min-width: 0;
+}
+.columnTotal {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(56px, 70%);
+  min-height: 2px;
+  align-self: end;
+}
+.stack span {
+  display: block;
+  min-height: 3px;
+}
+.stack span:first-child {
+  border-radius: 4px 4px 0 0;
+}
+.columnLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.columnSub {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* horizontal bars */
+.bars,
+.pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.barRow,
+.pair {
+  display: grid;
+  grid-template-columns: minmax(96px, 34%) 1fr 64px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14px;
+}
+.barLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.barTrack {
+  position: relative;
+  height: 10px;
+}
+.bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+.barValue {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: right;
+  color: var(--ink-2);
+}
+.reference {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px dashed var(--ink-3);
+}
+.referenceNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.referenceMark {
+  width: 0;
+  height: 12px;
+  border-left: 2px dashed var(--ink-3);
+}
+.pairBars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pairBar {
+  display: block;
+  height: 7px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+}
+
+/* KPI tiles */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--accent-tint);
+}
+.kpiValue {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.kpiLabel {
+  font-size: 14px;
+  color: var(--ink);
+}
+.kpiNote {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* processor table */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th,
+.table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+.table td {
+  color: var(--ink-2);
+}
+.num {
+  text-align: right !important;
+  font-family: var(--font-mono);
+}
+.table td:nth-child(3) {
+  width: 32%;
+}
+.mix {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  min-width: 4px;
+}
+.mix span {
+  display: block;
+}
+.mix span:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

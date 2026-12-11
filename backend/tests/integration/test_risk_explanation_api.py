@@ -94,3 +94,16 @@ def test_feature_off_is_404_with_its_own_code(
         container.settings = on
     assert response.status_code == 404
     assert response.json()["code"] == "FEATURE_DISABLED"
+
+
+def test_warm_demo_opens_the_demo_screens(setup: tuple[TestClient, Container]) -> None:
+    from clear_to_close.cli.warm_demo import warm  # noqa: PLC0415
+
+    client, container = setup
+    client.headers.update(HEADERS)
+    lines: list[str] = []
+    picked = warm(client, 2, say=lines.append)
+    assert len(picked) == 2
+    assert any("explanation by offline" in line for line in lines)
+    assert all((n, d) for (n, d) in container.explanations)  # explanations are cached
+    assert {n for n, _ in container.explanations} >= set(picked)

@@ -37,6 +37,7 @@ _NOTE_ASIDE = re.compile(
     r"[\w ]{0,40}?\bnotes?\b(?:\s*\([^)]*\))?",
     re.IGNORECASE,
 )
+_NOTE_WORD = re.compile(r"\bnotes?\b", re.IGNORECASE)
 _PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*(?:%|percent\b)")
 
 
@@ -152,7 +153,10 @@ def tidy(text: str, notes: tuple[ReferenceNote, ...]) -> str:
     for note in notes:
         if "_" in note.key:
             text = re.sub(rf"\b{note.key}\b", note.key.replace("_", " "), text)
-    return " ".join(text.split()).replace(" ,", ",").replace(" .", ".")
+    # A sentence that still talks about "the note" is about the prompt, not the order: drop it.
+    sentences = re.split(r"(?<=[.!?])\s+", " ".join(text.split()))
+    kept = [s for s in sentences if not _NOTE_WORD.search(s)]
+    return " ".join(kept).replace(" ,", ",").replace(" .", ".")
 
 
 class LlmRiskExplainer:
@@ -178,10 +182,13 @@ class LlmRiskExplainer:
         if not quoted <= allowed:
             raise LlmError("The model quoted a percentage that is not in the facts.")
         used = {k.strip().lower() for k in out.sources}
+        summary, next_step = tidy(out.summary, request.notes), tidy(out.next_step, request.notes)
+        if not summary or not next_step:
+            raise LlmError("The model reply was only about the reference notes.")
         return RiskExplanation(
             order_number=request.order_number,
-            summary=tidy(out.summary, request.notes),
-            next_step=tidy(out.next_step, request.notes),
+            summary=summary,
+            next_step=next_step,
             sources=tuple(n for n in request.notes if n.key in used),
             engine=self._llm.name,
         )

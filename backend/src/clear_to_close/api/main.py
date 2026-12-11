@@ -24,7 +24,7 @@ from clear_to_close.api.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
-from clear_to_close.api.routers import assistant, health, risk, system
+from clear_to_close.api.routers import assistant, health, insights, risk, system
 from clear_to_close.api.schemas.problem import ProblemDetail
 from clear_to_close.infrastructure.config import Settings
 from clear_to_close.infrastructure.logging import configure_logging
@@ -82,5 +82,6 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     api_v1.include_router(system.router)
     api_v1.include_router(risk.router)
     api_v1.include_router(assistant.router)
+    api_v1.include_router(insights.router)
     app.include_router(api_v1)
     return app

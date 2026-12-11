@@ -4,6 +4,7 @@ Adapters in ``infrastructure`` implement these protocols. Use cases depend only 
 protocols, which keeps them testable with fakes and independent of any vendor.
 """
 
+from clear_to_close.application.ports.analytics import AnalyticsStore
 from clear_to_close.application.ports.assistant import (
     CopilotAnswerer,
     EmailDrafter,
@@ -23,6 +24,7 @@ from clear_to_close.application.ports.risk_model import RiskModel, RiskModelProv
 from clear_to_close.application.ports.unit_of_work import UnitOfWork
 
 __all__ = [
+    "AnalyticsStore",
     "Clock",
     "CopilotAnswerer",
     "DocumentTextReader",
