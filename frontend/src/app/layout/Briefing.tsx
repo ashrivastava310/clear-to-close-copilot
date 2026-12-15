@@ -25,19 +25,21 @@ export function Briefing({ overline, headline, figures = [], action, compact }: 
       data-compact={compact ? "true" : undefined}
       aria-label="Briefing"
     >
-      <p className={styles.overline}>{overline}</p>
-      <h1 className={styles.headline}>{headline}</h1>
-      {(figures.length > 0 || action) && (
-        <div className={styles.figures}>
-          {figures.map((f) => (
-            <div key={f.label} className={styles.figure}>
-              <strong>{f.value}</strong>
-              <span>{f.label}</span>
-            </div>
-          ))}
-          {action && <div className={styles.action}>{action}</div>}
-        </div>
-      )}
+      <div className={styles.card}>
+        <p className={styles.overline}>{overline}</p>
+        <h1 className={styles.headline}>{headline}</h1>
+        {(figures.length > 0 || action) && (
+          <div className={styles.figures}>
+            {figures.map((f) => (
+              <div key={f.label} className={styles.figure}>
+                <strong>{f.value}</strong>
+                <span>{f.label}</span>
+              </div>
+            ))}
+            {action && <div className={styles.action}>{action}</div>}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

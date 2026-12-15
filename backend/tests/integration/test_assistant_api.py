@@ -159,6 +159,16 @@ def test_draft_email(client: TestClient, order_number: str) -> None:
     assert body["engine"] == "offline"
 
 
+def test_quick_draft_uses_the_instant_template(client: TestClient, order_number: str) -> None:
+    response = client.post(
+        f"/api/v1/orders/{order_number}/drafts",
+        headers=HEADERS,
+        json={"action": "payoff", "quick": True},
+    )
+    assert response.status_code == 200
+    assert response.json()["engine"] == "offline"
+
+
 def test_draft_rejects_unknown_action(client: TestClient, order_number: str) -> None:
     response = client.post(
         f"/api/v1/orders/{order_number}/drafts", headers=HEADERS, json={"action": "bribe"}

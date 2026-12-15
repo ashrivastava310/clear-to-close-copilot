@@ -1,27 +1,40 @@
 .briefing {
   position: relative;
   z-index: 1;
-  padding-top: 44px;
-  padding-bottom: 52px;
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-2);
+}
+.card {
+  padding: 32px 40px;
+  border-radius: var(--radius-card);
+  color: var(--band-ink);
+  background: var(--band-card-bg);
+  border: 1px solid var(--band-card-border);
+  backdrop-filter: var(--band-card-blur);
+  box-shadow: var(--band-card-shadow);
+  animation: ctc-rise var(--dur-enter) var(--ease-out) both;
 }
 .overline {
   margin: 0 0 12px;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--on-brand-accent);
+  letter-spacing: 0.1em;
+  color: var(--band-muted);
   text-transform: uppercase;
 }
 .headline {
-  font-weight: 700;
-  font-size: clamp(30px, 4vw, 44px);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  max-width: 860px;
+  font-weight: 800;
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  max-width: 1100px;
 }
 .headline em {
   font-style: normal;
-  color: var(--gold);
+  background: var(--band-em);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .figures {
   margin-top: 26px;
@@ -34,19 +47,20 @@
   display: block;
   font-family: var(--font-display);
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .figure span {
   font-size: 13px;
-  color: var(--on-brand-muted);
+  color: var(--band-muted);
 }
 .action {
   margin-left: auto;
 }
-.briefing[data-compact="true"] {
-  padding-top: 32px;
-  padding-bottom: 104px;
-}
 .briefing[data-compact="true"] .headline {
   font-size: clamp(26px, 3vw, 34px);
+}
+@media (max-width: 640px) {
+  .card {
+    padding: 24px;
+  }
 }

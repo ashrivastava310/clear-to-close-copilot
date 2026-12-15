@@ -1,0 +1,72 @@
+.chart {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  overflow: visible;
+}
+.floor {
+  stroke: rgba(143, 176, 255, 0.22);
+}
+.bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: grow 0.9s var(--ease-out) both;
+  transition:
+    opacity 0.2s,
+    filter 0.2s;
+  cursor: pointer;
+  outline: none;
+}
+.bar:hover,
+.bar:focus-visible {
+  filter: brightness(1.25) drop-shadow(0 0 10px rgba(255, 255, 255, 0.4));
+}
+.chart:has(.bar:hover) .bar:not(:hover),
+.chart:has(.bar:focus-visible) .bar:not(:focus-visible) {
+  opacity: 0.35;
+}
+.value,
+.valueDense {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  fill: #fff;
+  text-anchor: middle;
+}
+.valueDense {
+  font-size: 14px;
+}
+.label,
+.labelDense {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--on-deep-muted);
+}
+.labelDense {
+  font-size: 11.5px;
+}
+.reference {
+  stroke: #bcd0ff;
+  stroke-dasharray: 6 6;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0.04);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .reference {
+    animation: none;
+  }
+}

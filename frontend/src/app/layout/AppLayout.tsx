@@ -9,6 +9,7 @@ import { HouseLineArt, Logo } from "@/shared/ui";
 import { BandSlotProvider } from "./bandSlot";
 import { useBandSlot } from "./bandSlotContext";
 import styles from "./AppLayout.module.css";
+import { PaletteToggle } from "./PaletteToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
@@ -38,15 +39,17 @@ function Header({ onAsk }: { onAsk: () => void }) {
           type="button"
           className={styles.ask}
           aria-keyshortcuts="Control+K Meta+K"
-          aria-label="Ask the Copilot or find an order"
           onClick={onAsk}
         >
-          <Sparkles size={16} color="var(--on-brand-accent)" aria-hidden="true" />
+          <Sparkles size={16} color="var(--chrome-muted)" aria-hidden="true" />
           <span className={styles.askLong}>Ask the Copilot or find an order</span>
           <span className={styles.askShort}>Ask or find</span>
-          <span className={styles.kbd}>Ctrl K</span>
+          <span className={styles.kbd} aria-hidden="true">
+            Ctrl K
+          </span>
         </button>
         <span className={styles.stamp}>SYNTHETIC DATA</span>
+        <PaletteToggle />
         <ThemeToggle />
         <span className={styles.avatar} aria-label="Signed in as Dana Ortiz">
           DO

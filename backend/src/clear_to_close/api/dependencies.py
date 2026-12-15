@@ -206,7 +206,9 @@ def get_sample_commitment(request: Request) -> GetSampleCommitment:
 def get_draft_action_email(request: Request) -> DraftActionEmail:
     """Email drafter use case."""
     c = get_container(request)
-    return DraftActionEmail(GetOrderDossier(c.store(), c.clock), c.assistant.drafter)
+    return DraftActionEmail(
+        GetOrderDossier(c.store(), c.clock), c.assistant.drafter, c.assistant.quick_drafter
+    )
 
 
 def get_ask_copilot(request: Request) -> AskCopilot:

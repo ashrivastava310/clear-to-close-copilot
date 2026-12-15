@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { gapLabel, loanLabel, maxOf, pct, trimEmptyWeeks, weekLabel } from "./insightsMath";
+import {
+  gapLabel,
+  loanLabel,
+  maxOf,
+  pct,
+  pointsLabel,
+  trimEmptyWeeks,
+  weekLabel,
+} from "./insightsMath";
 
 describe("insights helpers", () => {
   it("formats shares and weeks", () => {
@@ -20,6 +28,10 @@ describe("insights helpers", () => {
     expect(gapLabel(0.6, 0.63)).toBe("+3 pts");
     expect(gapLabel(0.85, 0.7)).toBe("−15 pts");
     expect(gapLabel(0.43, 0.43)).toBe("spot on");
+  });
+  it("compares shares as they are shown", () => {
+    expect(pointsLabel(0.3436, 0.269)).toBe("+7 pts");
+    expect(pointsLabel(0.25, 0.269)).toBe("−2 pts");
   });
   it("drops empty weeks at the end but keeps three", () => {
     const w = (n: number) => ({ high: n, medium: 0, low: 0 });

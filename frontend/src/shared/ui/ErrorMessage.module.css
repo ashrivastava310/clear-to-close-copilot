@@ -1,6 +1,6 @@
 .error {
   padding: var(--space-4);
-  border-radius: var(--radius-control);
+  border-radius: 14px;
   background: var(--risk-high-tint);
   color: var(--risk-high-text);
 }

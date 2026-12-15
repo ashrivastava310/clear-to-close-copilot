@@ -18,17 +18,35 @@ export const fetchAssistantStatus = (signal?: AbortSignal) =>
 export const fetchSampleCommitment = (orderNumber: string) =>
   http.getText(`${order(orderNumber)}/sample-commitment`);
 
-export function uploadCommitment(orderNumber: string, file: File) {
+/**
+ * AI calls can wait on a slow local model; the backend gives up and falls back well before this,
+ * so the limit only guards against a server that stopped answering.
+ */
+export const AI_TIMEOUT_MS = 90_000;
+
+export function uploadCommitment(orderNumber: string, file: File, signal?: AbortSignal) {
   const form = new FormData();
   form.append("file", file);
-  return http.post<TitleRead>(`${order(orderNumber)}/title-commitment`, form);
+  return http.post<TitleRead>(`${order(orderNumber)}/title-commitment`, form, {
+    timeoutMs: AI_TIMEOUT_MS,
+    ...(signal ? { signal } : {}),
+  });
 }
 
-export const postDraft = (orderNumber: string, action: ResolutionKey) =>
-  http.post<EmailDraft>(`${order(orderNumber)}/drafts`, { action });
+/** ``quick`` returns the instant template instead of waiting for the AI model. */
+export const postDraft = (
+  orderNumber: string,
+  action: ResolutionKey,
+  { quick = false, signal }: { quick?: boolean; signal?: AbortSignal } = {},
+) =>
+  http.post<EmailDraft>(
+    `${order(orderNumber)}/drafts`,
+    { action, quick },
+    { timeoutMs: AI_TIMEOUT_MS, ...(signal ? { signal } : {}) },
+  );
 
 export const postAsk = (question: string) =>
-  http.post<CopilotAnswer>("/api/v1/copilot/ask", { question });
+  http.post<CopilotAnswer>("/api/v1/copilot/ask", { question }, { timeoutMs: AI_TIMEOUT_MS });
 
 /** ADR-0012. Answers 404 FEATURE_DISABLED while the feature is switched off. */
 export const fetchRiskExplanation = (orderNumber: string, signal?: AbortSignal) =>

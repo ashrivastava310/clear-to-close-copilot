@@ -214,11 +214,17 @@ def _age(open_for: timedelta) -> str:
 class DraftActionEmail:
     """Drafts a follow-up email for one of an order's recommended actions. Never sends it."""
 
-    def __init__(self, dossiers: GetOrderDossier, drafter: EmailDrafter) -> None:
+    def __init__(
+        self,
+        dossiers: GetOrderDossier,
+        drafter: EmailDrafter,
+        quick_drafter: EmailDrafter | None = None,
+    ) -> None:
         self._dossiers, self._drafter = dossiers, drafter
+        self._quick = quick_drafter or drafter
 
-    def execute(self, order_number: str, resolution: str) -> EmailDraft:
-        """Raises InvalidInputError for an unknown action key."""
+    def execute(self, order_number: str, resolution: str, *, quick: bool = False) -> EmailDraft:
+        """Raises InvalidInputError for an unknown action key. ``quick`` uses the template."""
         if resolution not in PLAYBOOK:
             raise InvalidInputError(f"Unknown action: {resolution}.", code="UNKNOWN_ACTION")
         dossier = self._dossiers.execute(order_number)
@@ -234,7 +240,7 @@ class DraftActionEmail:
             action_title=PLAYBOOK[resolution][0],
             issues=issues,
         )
-        return self._drafter.draft(request)
+        return (self._quick if quick else self._drafter).draft(request)
 
 
 class AskCopilot:

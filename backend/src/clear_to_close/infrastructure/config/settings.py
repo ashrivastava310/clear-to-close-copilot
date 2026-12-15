@@ -7,7 +7,7 @@ logs or error messages. Invalid configuration stops the application at start-up.
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
@@ -95,9 +95,10 @@ class Settings(BaseSettings):
     api_key: SecretStr
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
 
-    # Demo clock: the moment open orders are scored "as of" (matches the synthetic data).
-    # Leave empty to use the real time.
-    demo_as_of: datetime | None = datetime(2026, 12, 11, 8, 0, tzinfo=UTC)
+    # Clock. Empty (the default) uses the real time: refresh the synthetic data with
+    # scripts\demo-reset.cmd so the open orders are built around today. Set a moment
+    # (e.g. 2026-12-11T08:00:00Z) to freeze the app at the snapshot the data was generated for.
+    demo_as_of: datetime | None = None
     model_dir: Path = REPO_ROOT / "models" / "artifacts"
 
     upload_dir: Path = REPO_ROOT / "uploads"

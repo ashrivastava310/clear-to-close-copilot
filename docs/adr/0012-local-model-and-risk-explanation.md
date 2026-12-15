@@ -35,6 +35,19 @@ today must keep working exactly as it is.
   `FEATURE_DISABLED` and the order page shows nothing new. `CTC_LLM_PROVIDER` stays `offline`.
 - No change to existing endpoints, schemas, scoring or UI behaviour.
 
+## Update, 14 Dec: slow models must never stall the app
+
+Found in testing on a laptop CPU, where an 8B model can need a minute per answer:
+
+- `LocalJsonLlm` streams the reply and enforces `CTC_LLM_TIMEOUT_SECONDS` as a limit on the
+  **whole** answer. At the limit it closes the connection, which also makes Ollama drop the job,
+  so abandoned answers never queue up in front of the next request. The offline engine answers.
+- The commitment upload runs its reading off the event loop, so the rest of the app keeps
+  answering while the model reads.
+- Email drafts accept `quick: true` for the instant template; the draft dialog offers it after a
+  few seconds. Every AI screen shows the seconds waited, and the browser gives up after 90 s.
+- Idle animations were removed and cards no longer use backdrop blur, to keep pages light.
+
 ## Consequences
 
 - With both settings at their defaults the product behaves exactly as before.

@@ -28,61 +28,70 @@ function Header({ d, shownProbability }: { d: Dossier; shownProbability: number 
   const s = d.summary;
   const left = Math.max(0, s.days_to_close);
   const ticks = Array.from({ length: RUNWAY + 1 }, (_, i) => i);
+  const tier = tierFor(shownProbability);
   return (
     <div className={`page ${styles.header}`}>
-      <div className={styles.who}>
-        <Link to="/" className={styles.back}>
-          <ArrowLeft size={16} aria-hidden="true" /> Back to Approach
-        </Link>
-        <p className={styles.overline}>
-          {s.order_number} · {s.loan_type} {titleCase(s.loan_purpose)} · {money(s.loan_amount)} ·
-          Processor {s.processor}
-        </p>
-        <h1 className={styles.address}>
-          <span className={styles.house}>
-            <House size={26} aria-hidden="true" />
-          </span>
-          {s.property_address}
-        </h1>
-        <div
-          className={styles.runway}
-          aria-label={`${left} days until closing on ${shortDate(s.scheduled_close)}`}
-        >
-          {ticks.map((i) => {
-            const remaining = RUNWAY - i;
-            const isClose = remaining === 0;
-            const past = remaining > left;
-            return (
-              <span
-                key={i}
-                className={styles.tick}
-                style={{
-                  height: isClose ? 22 : remaining === left ? 18 : 12,
-                  background: isClose ? "var(--gold)" : past ? "rgba(255,255,255,.28)" : "#fff",
-                }}
-              />
-            );
-          })}
-          <span className={styles.runwayText}>
-            <b>{daysWord(left)}</b> to closing · {shortDate(s.scheduled_close)} ·{" "}
-            {titleCase(s.current_status)}
-          </span>
-        </div>
-      </div>
-      <div className={styles.score}>
-        <div>
-          <div className={styles.scoreLabel}>PREDICTED DELAY RISK</div>
-          <div className={styles.scoreValue}>
-            <AnimatedNumber value={percent(shownProbability)} />
-            <small>%</small>
+      <Link to="/" className={styles.back}>
+        <ArrowLeft size={16} aria-hidden="true" /> Back to Approach
+      </Link>
+      <div className={styles.heroCard}>
+        <div className={styles.who}>
+          <p className={styles.overline}>
+            {s.order_number} · {s.loan_type} {titleCase(s.loan_purpose)} · {money(s.loan_amount)} ·
+            Processor {s.processor}
+          </p>
+          <h1 className={styles.address}>
+            <span className={styles.house}>
+              <House size={26} aria-hidden="true" />
+            </span>
+            {s.property_address}
+          </h1>
+          <div
+            className={styles.runway}
+            aria-label={`${left} days until closing on ${shortDate(s.scheduled_close)}`}
+          >
+            {ticks.map((i) => {
+              const remaining = RUNWAY - i;
+              const isClose = remaining === 0;
+              const past = remaining > left;
+              return (
+                <span
+                  key={i}
+                  className={styles.tick}
+                  data-state={isClose ? "close" : past ? "past" : "ahead"}
+                  style={{ height: isClose ? 22 : remaining === left ? 18 : 12 }}
+                />
+              );
+            })}
+            <span className={styles.runwayText}>
+              {s.days_to_close < 0 ? (
+                <>
+                  <b>{daysWord(-s.days_to_close)}</b> overdue
+                </>
+              ) : (
+                <>
+                  <b>{daysWord(left)}</b> to closing
+                </>
+              )}{" "}
+              · {shortDate(s.scheduled_close)} · {titleCase(s.current_status)}
+            </span>
           </div>
         </div>
-        <div className={styles.scoreMeta}>
-          <RiskBadge tier={tierFor(shownProbability)} />
-          <span>
-            Likely cause: <b style={{ color: "#fff" }}>{CAUSE_LABEL[s.cause]}</b> (
-            {percent(s.cause_confidence)}%)
-          </span>
+        <div className={styles.score}>
+          <div className={styles.orb} data-tier={tier} aria-hidden="true">
+            <span>
+              <AnimatedNumber value={percent(shownProbability)} />
+              <small>%</small>
+            </span>
+          </div>
+          <div className={styles.scoreMeta}>
+            <div className={styles.scoreLabel}>PREDICTED DELAY RISK</div>
+            <div className="visually-hidden">{percent(shownProbability)}%</div>
+            <RiskBadge tier={tier} />
+            <span>
+              Likely cause: <b>{CAUSE_LABEL[s.cause]}</b> ({percent(s.cause_confidence)}%)
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -148,7 +157,7 @@ export function OrderDossierPage() {
 
           <RiskExplanationPanel orderNumber={d.summary.order_number} scoredAt={d.scored_at} />
 
-          <section aria-labelledby="moves-title">
+          <section className={styles.card} aria-labelledby="moves-title">
             <h2 id="moves-title">Next moves</h2>
             {d.recommendations.length === 0 ? (
               <p className="caption">No open issues stand out. Keep the order moving.</p>
@@ -188,7 +197,7 @@ export function OrderDossierPage() {
         </div>
 
         <aside className={styles.side}>
-          <section aria-labelledby="work-title">
+          <section className={styles.card} aria-labelledby="work-title">
             <h2 id="work-title">Open work · {openWork.length}</h2>
             <ul className={styles.work}>
               {openWork.map((w) => {
@@ -212,7 +221,7 @@ export function OrderDossierPage() {
             <p className={styles.footnote}>{cleared} items already cleared.</p>
           </section>
 
-          <section aria-labelledby="rail-title">
+          <section className={styles.card} aria-labelledby="rail-title">
             <h2 id="rail-title">Status rail</h2>
             <ol className={styles.rail}>
               {d.timeline.map((t, i) => {

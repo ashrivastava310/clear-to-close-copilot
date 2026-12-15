@@ -1,0 +1,222 @@
+.lane {
+  --c: #1fd1a5;
+  --c2: #8ff0d6;
+  position: relative;
+  z-index: 1;
+  margin-top: 26px;
+  animation: ctc-rise var(--dur-enter) var(--ease-out) both;
+}
+.lane[data-tier="HIGH"] {
+  --c: #ff5a6e;
+  --c2: #ff9aab;
+}
+.lane[data-tier="MEDIUM"] {
+  --c: #ffb547;
+  --c2: #ffd08a;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #fff;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 18px var(--c);
+}
+.count {
+  font: 12px var(--font-mono);
+  color: var(--on-deep-muted);
+}
+.arrows {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.position {
+  font: 12px var(--font-mono);
+  color: var(--on-deep-muted);
+  margin-right: 4px;
+}
+.arrows button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+.arrows button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+.arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* The lane scrolls sideways when it holds more cards than fit; the scrollbar stays hidden. */
+.track {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  margin: 0 -34px;
+  padding: 0 34px;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.flow {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 268px;
+  padding: 0 120px 0 24px;
+}
+.card {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 268px;
+  height: 208px;
+  margin-right: -70px;
+  padding: 18px 20px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.6);
+  /* Perspective per card, so every card has the same vanishing point however long the lane. */
+  transform: perspective(1100px) translateX(var(--x)) translateZ(var(--z)) rotateY(var(--ry))
+    scale(var(--s));
+  transition:
+    transform 0.6s var(--ease-spring),
+    opacity 0.5s ease,
+    background 0.5s ease,
+    border-color 0.5s ease;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 42%);
+  pointer-events: none;
+}
+.card:last-child {
+  margin-right: 0;
+}
+.card[data-front="true"] {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+  border-color: color-mix(in srgb, var(--c) 45%, rgba(255, 255, 255, 0.3));
+}
+.card:focus-visible {
+  outline: 3px solid #b3c0ff;
+  outline-offset: 3px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.id {
+  font: 12px var(--font-mono);
+  color: #c7cee6;
+}
+.due {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e6ebf8;
+  white-space: nowrap;
+}
+.due[data-soon="true"] {
+  color: #ffa3b1;
+}
+.pct {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--c2);
+  text-shadow: 0 0 24px var(--c);
+}
+.addr {
+  font-weight: 700;
+  font-size: 14.5px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue {
+  font-size: 12.5px;
+  color: var(--on-deep-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.loan {
+  margin-top: auto;
+  font: 11.5px var(--font-mono);
+  color: var(--on-deep-faint);
+}
+.glow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c);
+  filter: blur(12px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.card[data-front="true"] .glow {
+  opacity: 0.85;
+}
+@media (max-width: 640px) {
+  .track {
+    margin: 0 -18px;
+    padding: 0 18px;
+  }
+  .card {
+    width: 236px;
+  }
+  .count {
+    flex-basis: 100%;
+    order: 4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lane {
+    animation: none;
+  }
+  .card {
+    transition: none;
+  }
+}

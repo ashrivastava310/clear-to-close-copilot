@@ -10,5 +10,5 @@ export function engineLabel(engine: string): string {
         : name.startsWith("local:")
           ? `Local model · ${name.slice(6)}`
           : name;
-  return fallback ? `${base} · AI provider unavailable` : base;
+  return fallback ? `${base} · the AI model was unavailable or too slow` : base;
 }

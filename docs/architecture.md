@@ -145,7 +145,7 @@ anything they cover.
 | Models | `infrastructure/ml/training.py` | LightGBM: binary delay model + multiclass cause model; time-based 80/20 evaluation, then refit on all data; saved as LightGBM text files under `models/artifacts`, registered in `model_versions` |
 | Explanations | `infrastructure/ml/risk_model.py` | LightGBM's built-in TreeSHAP contributions, applied largest first from the model's starting point and converted to percentage points so the ledger adds up exactly |
 | Next steps | `domain/recommendations.py` | Rule-based playbook for the open issues adding most risk (LLM drafting comes in phase 5) |
-| Demo clock | `CTC_DEMO_AS_OF` | Open orders are scored as of 11 Dec 2026 08:00 UTC, the snapshot the synthetic data was generated for |
+| Clock | `CTC_DEMO_AS_OF` | Empty (default): the real time. `scripts\demo-reset.cmd` rebuilds the synthetic data around today, so dates and "closes in N days" are live. Set a moment to freeze the app at a fixed snapshot (generate the data with the same `--as-of`) |
 
 Synthetic-data results (seed 42): delay AUC 0.88, 70% of the riskiest fifth really slipped, cause
 accuracy 0.76 against a 0.45 majority baseline. These prove the pipeline, not real-world accuracy.

@@ -17,6 +17,7 @@ import { useQueue } from "@/features/approach";
 import { postAsk } from "@/shared/api/assistant";
 import type { QueueItem } from "@/shared/api/riskTypes";
 import { engineLabel } from "@/shared/lib/engine";
+import { useElapsedSeconds } from "@/shared/lib/useElapsedSeconds";
 import { daysLabel } from "@/shared/lib/format";
 import { ErrorMessage, RiskBadge } from "@/shared/ui";
 
@@ -59,6 +60,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
   const [asked, setAsked] = useState<string | null>(null);
   const queue = useQueue();
   const ask = useMutation({ mutationFn: postAsk });
+  const waited = useElapsedSeconds(ask.isPending);
 
   const all = queue.data ?? [];
   const byNumber = new Map(all.map((o) => [o.order_number, o]));
@@ -115,7 +117,12 @@ export function CommandPalette({ open, onOpenChange }: Props) {
         <ArrowLeft size={14} aria-hidden="true" /> Back to search
       </button>
       <p className={styles.question}>{asked}</p>
-      {ask.isPending && <p className={styles.thinking}>Looking at your open orders…</p>}
+      {ask.isPending && (
+        <p className={styles.thinking} role="status">
+          Looking at your open orders…{waited >= 2 ? ` ${waited} s` : ""}
+          {waited >= 4 && " · a local AI model can take up to half a minute"}
+        </p>
+      )}
       {ask.error && <ErrorMessage error={ask.error} />}
       {ask.data && (
         <>

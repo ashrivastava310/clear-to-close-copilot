@@ -51,19 +51,27 @@ export function shortDate(iso: string): string {
   });
 }
 
-export function dateTime(iso: string): string {
+/** "Dec 15, 01:50 PM" in the viewer's local time (the app runs on the real clock). */
+export function dateTime(iso: string, timeZone?: string): string {
   return new Date(iso).toLocaleString("en-US", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "UTC",
+    ...(timeZone ? { timeZone } : {}),
   });
 }
 
 export function daysLabel(days: number): string {
-  if (days <= 0) return "today";
+  if (days < 0) return days === -1 ? "1 day overdue" : `${-days} days overdue`;
+  if (days === 0) return "today";
   return days === 1 ? "in 1 day" : `in ${days} days`;
+}
+
+/** For sentences: "closes in 3 days", "closes today", or "was due 2 days ago" once past. */
+export function closesLabel(days: number): string {
+  if (days < 0) return days === -1 ? "was due 1 day ago" : `was due ${-days} days ago`;
+  return `closes ${daysLabel(days)}`;
 }
 
 export function titleCase(value: string): string {
@@ -78,13 +86,4 @@ export function signedPoints(points: number): string {
   const rounded = Math.round(points);
   if (rounded === 0) return points >= 0 ? "+<1" : "−<1";
   return rounded > 0 ? `+${rounded}` : `−${Math.abs(rounded)}`;
-}
-
-/** "08:00" in UTC (the demo clock is UTC). */
-export function timeOfDay(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-  });
 }

@@ -1,7 +1,8 @@
 """Generate the synthetic dataset into the configured database.
 
 Usage (from backend/, venv active):
-    python -m clear_to_close.cli.generate_data --reset
+    python -m clear_to_close.cli.generate_data --reset                    # orders around today
+    python -m clear_to_close.cli.generate_data --reset --as-of 2026-12-11 # a fixed snapshot
     python -m clear_to_close.cli.generate_data --reset --seed 7 --history 3000 --open 60
 """
 
@@ -80,13 +81,27 @@ def summarise(dataset: GeneratedDataset) -> dict[str, object]:
     }
 
 
+def snapshot_time(value: str, now: datetime | None = None) -> datetime:
+    """'today' (or 'now'): the start of the current UTC day; a YYYY-MM-DD date: 08:00 UTC.
+
+    With the real clock (the default) the open orders are built around today, so "closes in
+    N days" matches the calendar. Pinning the snapshot to the start of the day makes every
+    refresh on the same day produce exactly the same orders, scores and headline numbers.
+    """
+    if value.strip().lower() in {"now", "today"}:
+        return datetime.combine((now or datetime.now(UTC)).astimezone(UTC).date(), time(0), UTC)
+    return datetime.combine(date.fromisoformat(value), time(8, 0), UTC)
+
+
 def _parse(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate synthetic Clear-to-Close data.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--history", type=int, default=5000, help="historical (closed) orders")
     parser.add_argument("--open", type=int, default=50, help="open orders for the live queue")
     parser.add_argument(
-        "--as-of", default="2026-12-11", help="snapshot date for open orders (YYYY-MM-DD)"
+        "--as-of",
+        default="today",
+        help="snapshot for open orders: 'today' (default) or a date, YYYY-MM-DD (08:00 UTC)",
     )
     parser.add_argument("--reset", action="store_true", help="delete existing generated data first")
     return parser.parse_args(argv)
@@ -97,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parse(argv)
     settings = Settings()
     configure_logging(settings)
-    as_of = datetime.combine(date.fromisoformat(args.as_of), time(8, 0), UTC)
+    as_of = snapshot_time(args.as_of)
     config = GeneratorConfig(
         seed=args.seed, historical_orders=args.history, open_orders=args.open, as_of=as_of
     )

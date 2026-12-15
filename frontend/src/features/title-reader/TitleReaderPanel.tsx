@@ -1,9 +1,12 @@
 import { Download, FileText, Sparkles, Upload } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { type DragEvent, useId, useRef, useState } from "react";
 
+import { assistantKeys, fetchAssistantStatus } from "@/shared/api/assistant";
 import type { ExtractedItem, TitleItemType } from "@/shared/api/assistantTypes";
 import { engineLabel } from "@/shared/lib/engine";
 import { percent } from "@/shared/lib/risk";
+import { useElapsedSeconds } from "@/shared/lib/useElapsedSeconds";
 import { Button, ErrorMessage } from "@/shared/ui";
 
 import styles from "./TitleReaderPanel.module.css";
@@ -36,6 +39,13 @@ function ItemRow({ item }: { item: ExtractedItem }) {
 /** Reads a title commitment into open work on the order, then shows how the risk moved. */
 export function TitleReaderPanel({ orderNumber }: { orderNumber: string }) {
   const read = useReadCommitment(orderNumber);
+  const status = useQuery({
+    queryKey: assistantKeys.status,
+    queryFn: ({ signal }) => fetchAssistantStatus(signal),
+    staleTime: Infinity,
+  });
+  const usesModel = status.data !== undefined && status.data.engine !== "offline";
+  const waited = useElapsedSeconds(read.isPending);
   const input = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const [dragging, setDragging] = useState(false);
@@ -72,10 +82,15 @@ export function TitleReaderPanel({ orderNumber }: { orderNumber: string }) {
       >
         <FileText size={22} aria-hidden="true" className={styles.dropIcon} />
         <div className={styles.dropText}>
-          <b>{read.isPending ? "Reading the commitment…" : "Drop a commitment here"}</b>
+          <b role={read.isPending ? "status" : undefined}>
+            {read.isPending
+              ? `Reading the commitment${usesModel ? " with the AI model" : ""}…${waited >= 2 ? ` ${waited} s` : ""}`
+              : "Drop a commitment here"}
+          </b>
           <span>
-            The Copilot pulls the Schedule B requirements, liens and judgments onto this order and
-            re-scores it. .txt or text PDF, synthetic data only.
+            {read.isPending && usesModel
+              ? "On a laptop this can take up to half a minute. If the model is slower, the built-in reader finishes the job."
+              : "The Copilot pulls the Schedule B requirements, liens and judgments onto this order and re-scores it. .txt or text PDF, synthetic data only."}
           </span>
         </div>
         <div className={styles.actions}>
@@ -83,6 +98,7 @@ export function TitleReaderPanel({ orderNumber }: { orderNumber: string }) {
             ref={input}
             id={inputId}
             type="file"
+            aria-label="Upload a title commitment (.txt or PDF)"
             accept=".txt,.pdf,text/plain,application/pdf"
             className="sr-only"
             onChange={(e) => {
@@ -120,7 +136,7 @@ export function TitleReaderPanel({ orderNumber }: { orderNumber: string }) {
         </div>
       </div>
 
-      {read.error && <ErrorMessage error={read.error} />}
+      {read.error && !(read.error instanceof DOMException) && <ErrorMessage error={read.error} />}
       {downloadError !== null && <ErrorMessage error={downloadError} />}
 
       {result && (

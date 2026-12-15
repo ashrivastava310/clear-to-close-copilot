@@ -1,0 +1,15 @@
+.middle {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(340px, 1fr);
+  gap: var(--space-5);
+  align-items: stretch;
+  margin-top: var(--space-5);
+}
+.middle > section {
+  margin-top: 0;
+}
+@media (max-width: 1180px) {
+  .middle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

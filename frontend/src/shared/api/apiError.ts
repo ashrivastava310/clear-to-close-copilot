@@ -55,6 +55,14 @@ export function toApiError(status: number, body: unknown, requestId?: string): A
   });
 }
 
+export const timeoutError = (): ApiError =>
+  new ApiError({
+    title: "Timed out",
+    status: 0,
+    detail: "The server took too long to answer. Try again.",
+    code: "TIMEOUT",
+  });
+
 export const networkError = (): ApiError =>
   new ApiError({
     title: "Network error",

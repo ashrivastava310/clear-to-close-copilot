@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import PlainTextResponse
 
 from clear_to_close.api.dependencies import (
@@ -93,7 +94,11 @@ async def read_title_commitment(
 ) -> TitleReadResponse:
     """Stores the file, adds new open items to the order and re-scores it."""
     content = await file.read(max_bytes + 1)  # one byte more, so oversize files are detected
-    r = use_case.execute(order_number, file.filename or "upload", content, actor)
+    # Reading can wait on the AI model for seconds: run it off the event loop so the rest of
+    # the app keeps answering meanwhile.
+    r = await run_in_threadpool(
+        use_case.execute, order_number, file.filename or "upload", content, actor
+    )
     return TitleReadResponse(
         order_number=r.order_number,
         document_id=r.document_id,
@@ -121,7 +126,7 @@ def draft_email(
     use_case: Annotated[DraftActionEmail, Depends(get_draft_action_email)],
 ) -> DraftResponse:
     """A draft for one recommended action. Nothing is sent."""
-    d = use_case.execute(order_number, body.action)
+    d = use_case.execute(order_number, body.action, quick=body.quick)
     return DraftResponse(recipient=d.recipient, subject=d.subject, body=d.body, engine=d.engine)
 
 

@@ -4,7 +4,7 @@
  */
 import { env } from "@/shared/config/env";
 
-import { networkError, toApiError } from "./apiError";
+import { networkError, timeoutError, toApiError } from "./apiError";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -13,7 +13,11 @@ interface RequestOptions {
   signal?: AbortSignal;
   /** "text" returns the raw body (e.g. a .txt download) instead of parsing JSON. */
   as?: "json" | "text";
+  /** Give up after this many milliseconds with a TIMEOUT ApiError, so nothing waits forever. */
+  timeoutMs?: number;
 }
+
+export type PostOptions = Pick<RequestOptions, "signal" | "timeoutMs">;
 
 const newRequestId = (): string => crypto.randomUUID().replace(/-/g, "");
 
@@ -29,7 +33,25 @@ async function request<T>(method: Method, path: string, options: RequestOptions 
     headers["Content-Type"] = "application/json";
   }
 
+  // One controller for the caller's signal and the time limit.
+  const controller = new AbortController();
+  const outer = options.signal;
+  const forward = () => {
+    controller.abort();
+  };
+  if (outer?.aborted) controller.abort();
+  outer?.addEventListener("abort", forward);
+  const limit = { hit: false };
+  const timer =
+    options.timeoutMs === undefined
+      ? undefined
+      : setTimeout(() => {
+          limit.hit = true;
+          controller.abort();
+        }, options.timeoutMs);
+
   let response: Response;
+  let text: string;
   try {
     response = await fetch(`${env.apiBaseUrl}${path}`, {
       method,
@@ -37,14 +59,18 @@ async function request<T>(method: Method, path: string, options: RequestOptions 
       ...(options.body !== undefined
         ? { body: isForm ? (options.body as FormData) : JSON.stringify(options.body) }
         : {}),
-      ...(options.signal ? { signal: options.signal } : {}),
+      signal: controller.signal,
     });
+    text = await response.text();
   } catch (error) {
+    if (limit.hit) throw timeoutError();
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw networkError();
+  } finally {
+    clearTimeout(timer);
+    outer?.removeEventListener("abort", forward);
   }
 
-  const text = await response.text();
   if (response.ok && options.as === "text") return text as T;
   let body: unknown;
   try {
@@ -62,7 +88,8 @@ export const http = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>("GET", path, signal ? { signal } : {}),
   getText: (path: string, signal?: AbortSignal) =>
     request<string>("GET", path, signal ? { signal, as: "text" } : { as: "text" }),
-  post: <T>(path: string, body?: unknown) => request<T>("POST", path, { body }),
+  post: <T>(path: string, body?: unknown, options: PostOptions = {}) =>
+    request<T>("POST", path, { body, ...options }),
   put: <T>(path: string, body?: unknown) => request<T>("PUT", path, { body }),
   patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, { body }),
   delete: <T>(path: string) => request<T>("DELETE", path),

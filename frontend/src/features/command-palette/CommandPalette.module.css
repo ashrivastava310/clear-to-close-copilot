@@ -2,7 +2,6 @@
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(2px);
   z-index: 50;
 }
 .content {
@@ -67,7 +66,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: 10px var(--space-3);
-  border-radius: var(--radius-control);
+  border-radius: 12px;
   cursor: pointer;
   color: var(--ink);
 }

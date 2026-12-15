@@ -44,6 +44,10 @@ class DraftRequestBody(BaseModel):
     """Which recommended action to draft an email for."""
 
     action: ResolutionKey
+    quick: bool = Field(
+        default=False,
+        description="Use the instant template instead of waiting for the AI model.",
+    )
 
 
 class DraftResponse(BaseModel):

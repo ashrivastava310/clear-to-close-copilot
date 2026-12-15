@@ -16,6 +16,7 @@ from sqlalchemy import Engine
 from clear_to_close.api.dependencies import Container
 from clear_to_close.api.main import create_app
 from clear_to_close.infrastructure.config import Environment, Settings
+from clear_to_close.infrastructure.synthetic.generator import GeneratorConfig
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 TEST_API_KEY = "test-api-key-0123456789"
@@ -38,6 +39,9 @@ def make_settings(tmp_path: Path, **overrides: object) -> Settings:
         "api_key": TEST_API_KEY,
         "upload_dir": tmp_path / "uploads",
         "log_format": "console",
+        # Tests build their data around the generator's fixed snapshot, so pin the clock to it
+        # (the app's own default is the real time).
+        "demo_as_of": GeneratorConfig().as_of,
     }
     values.update(overrides)
     return Settings(_env_file=None, **values)  # type: ignore[call-arg,arg-type]

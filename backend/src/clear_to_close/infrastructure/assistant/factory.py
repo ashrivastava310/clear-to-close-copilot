@@ -45,6 +45,8 @@ class Assistant:
     copilot: CopilotAnswerer
     engine: str
     explainer: RiskExplainer = field(default_factory=OfflineRiskExplainer)  # ADR-0012
+    # Instant template drafts, for when the person would rather not wait for the model.
+    quick_drafter: EmailDrafter = field(default_factory=OfflineEmailDrafter)
 
 
 def _llm(settings: Settings) -> JsonLlm | None:

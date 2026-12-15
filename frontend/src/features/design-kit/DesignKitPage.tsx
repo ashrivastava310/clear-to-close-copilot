@@ -69,7 +69,7 @@ export function DesignKitPage() {
             </span>
           </div>
           <div className={styles.typeRow}>
-            <span className="caption">Interface · Geist</span>
+            <span className="caption">Interface · Plus Jakarta Sans</span>
             <span>Payoff statement not received — requested 8 days ago</span>
           </div>
           <div className={styles.typeRow}>

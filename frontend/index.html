@@ -6,11 +6,13 @@
     <title>Clear to Close — Copilot</title>
     <meta name="theme-color" content="#0b1f4d" />
     <script>
-      // Apply the saved or system theme before first paint, so there is no flash.
+      // Apply the saved or system theme and the saved palette before first paint, so there is no flash.
       try {
         var t = localStorage.getItem("ctc-theme");
         if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.palette =
+          localStorage.getItem("ctc-palette") === "mc" ? "mc" : "depth";
       } catch (e) {}
     </script>
   </head>

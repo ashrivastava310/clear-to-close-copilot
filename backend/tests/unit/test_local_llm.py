@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -36,10 +38,52 @@ def test_local_llm_posts_json_chat_to_loopback_and_parses_reply() -> None:
     body = json.loads(request.content)
     assert body["model"] == "qwen3:8b"
     assert body["format"] == "json"
-    assert body["stream"] is False
+    assert body["stream"] is True
     assert body["think"] is False
     assert [m["role"] for m in body["messages"]] == ["system", "user"]
     assert "authorization" not in request.headers
+
+
+def _stream_client(lines: list[str], delay: float = 0.0) -> httpx.Client:
+    def chunks() -> Iterator[bytes]:
+        for line in lines:
+            time.sleep(delay)
+            yield (line + "\n").encode()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=chunks())
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_local_llm_joins_a_streamed_reply() -> None:
+    lines = [
+        json.dumps({"message": {"content": '{"answer": '}, "done": False}),
+        json.dumps({"message": {"content": '"streamed"}'}, "done": False}),
+        json.dumps({"message": {"content": ""}, "done": True}),
+        json.dumps({"message": {"content": "ignored after done"}}),
+    ]
+    llm = LocalJsonLlm("http://127.0.0.1:11434", "m", 5, _stream_client(lines))
+    assert llm.complete_json("s", "u") == {"answer": "streamed"}
+
+
+def test_local_llm_gives_up_when_the_whole_answer_takes_too_long() -> None:
+    # Each chunk arrives quickly, but together they run past the limit: a per-read timeout
+    # alone would never fire. The caller then falls back to the offline engine.
+    lines = [json.dumps({"message": {"content": " "}, "done": False})] * 50
+    llm = LocalJsonLlm("http://127.0.0.1:11434", "m", 0.3, _stream_client(lines, delay=0.05))
+    started = time.monotonic()
+    with pytest.raises(LlmError, match="took longer"):
+        llm.complete_json("s", "u")
+    assert time.monotonic() - started < 1.5
+
+
+def test_local_llm_error_chunk_raises_llm_error() -> None:
+    llm = LocalJsonLlm(
+        "http://127.0.0.1:11434", "m", 5, _stream_client([json.dumps({"error": "out of memory"})])
+    )
+    with pytest.raises(LlmError, match="reported an error"):
+        llm.complete_json("s", "u")
 
 
 def test_local_llm_defaults_to_qwen3_8b() -> None:
@@ -96,3 +140,5 @@ def test_build_assistant_uses_local_model_with_offline_fallback(tmp_path: Path) 
     settings = make_settings(tmp_path, llm_provider="local", llm_model="qwen3:14b")
     assistant = build_assistant(settings)
     assert assistant.engine == "local:qwen3:14b"
+    # Quick drafts never wait for the model.
+    assert assistant.quick_drafter.__class__.__name__ == "OfflineEmailDrafter"

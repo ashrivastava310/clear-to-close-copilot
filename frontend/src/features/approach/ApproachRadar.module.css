@@ -1,6 +1,9 @@
 .section {
   margin-top: var(--space-7);
 }
+.embedded {
+  margin-top: var(--space-4);
+}
 .head {
   display: flex;
   align-items: baseline;
@@ -20,8 +23,8 @@
   position: relative;
   height: 340px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  border-radius: 20px;
+  background: var(--glass-strong);
   overflow: hidden;
 }
 .field {

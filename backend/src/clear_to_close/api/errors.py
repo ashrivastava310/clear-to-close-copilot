@@ -106,7 +106,34 @@ async def _handle_http_exception(_request: Request, exc: Exception) -> JSONRespo
     )
 
 
+# "no such table" is SQLite's wording, "Invalid object name" SQL Server's (error 208).
+_MISSING_TABLE = ("no such table", "invalid object name")
+
+
+def is_missing_table(exc: BaseException) -> bool:
+    """True when the database has no schema yet (a fresh database that was never set up)."""
+    seen: BaseException | None = exc
+    while seen is not None:
+        if type(seen).__name__ in {"OperationalError", "ProgrammingError"} and any(
+            marker in str(seen).lower() for marker in _MISSING_TABLE
+        ):
+            return True
+        seen = seen.__cause__ or seen.__context__
+    return False
+
+
 async def handle_unexpected(_request: Request, exc: Exception) -> JSONResponse:
+    if is_missing_table(exc):
+        logger.error("The database has no tables yet: %s", type(exc).__name__)
+        return _problem_response(
+            HTTPStatus.SERVICE_UNAVAILABLE,
+            detail=(
+                "The database isn't set up yet. In backend, run: alembic upgrade head, then "
+                "python -m clear_to_close.cli.generate_data --reset and "
+                "python -m clear_to_close.cli.train_models (README, step 1)."
+            ),
+            code="DATABASE_NOT_READY",
+        )
     # Full details go to the log only; the client gets a generic message and the request ID.
     logger.exception("Unhandled exception", exc_info=exc)
     return _problem_response(

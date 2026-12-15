@@ -2,7 +2,7 @@ import { KeyRound } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import type { QueueItem } from "@/shared/api/riskTypes";
-import { daysLabel } from "@/shared/lib/format";
+import { closesLabel } from "@/shared/lib/format";
 import { percent, type RiskTier } from "@/shared/lib/risk";
 
 import styles from "./ApproachRadar.module.css";
@@ -22,10 +22,12 @@ const MEDIUM_PCT = BAND_SHARE.medium * 100;
 interface ApproachRadarProps {
   items: QueueItem[];
   focusTier: RiskTier | undefined;
+  /** Inside a panel that already shows the title and hint. */
+  embedded?: boolean;
 }
 
 /** Every open order on approach to its closing day: further right is sooner, higher is riskier. */
-export function ApproachRadar({ items, focusTier }: ApproachRadarProps) {
+export function ApproachRadar({ items, focusTier, embedded = false }: ApproachRadarProps) {
   const positioned = items.map((item) => ({ item, ...radarPosition(item) }));
   const labelled = positioned
     .filter(({ item }) => item.tier === "HIGH" && (focusTier === undefined || focusTier === "HIGH"))
@@ -33,14 +35,20 @@ export function ApproachRadar({ items, focusTier }: ApproachRadarProps) {
   const sides = placeLabels(labelled.map(({ item, x, y }) => ({ id: item.order_number, x, y })));
 
   return (
-    <section className={styles.section} aria-labelledby="radar-title">
-      <div className={styles.head}>
-        <h2 id="radar-title">On approach</h2>
-        <span className={styles.hint}>
-          Each dot is an order moving right towards its closing day. Higher means likelier to slip;
-          bigger means a larger loan.
-        </span>
-      </div>
+    <section
+      className={embedded ? styles.embedded : styles.section}
+      aria-labelledby={embedded ? undefined : "radar-title"}
+      aria-label={embedded ? "Flat chart of open orders" : undefined}
+    >
+      {!embedded && (
+        <div className={styles.head}>
+          <h2 id="radar-title">On approach</h2>
+          <span className={styles.hint}>
+            Each dot is an order moving right towards its closing day. Higher means likelier to
+            slip; bigger means a larger loan.
+          </span>
+        </div>
+      )}
       <div className={styles.frame}>
         <div className={styles.field}>
           <div
@@ -86,7 +94,7 @@ export function ApproachRadar({ items, focusTier }: ApproachRadarProps) {
                   data-tier={item.tier}
                   data-dim={dim}
                   style={{ left: `${x}%`, top: `${y}%`, width: size, height: size }}
-                  aria-label={`${item.order_number}, ${percent(item.probability)}% risk, closes ${daysLabel(item.days_to_close)}`}
+                  aria-label={`${item.order_number}, ${percent(item.probability)}% risk, ${closesLabel(item.days_to_close)}`}
                   title={`${item.order_number} · ${percent(item.probability)}% · ${item.top_reason}`}
                 />
                 {side !== "none" && (

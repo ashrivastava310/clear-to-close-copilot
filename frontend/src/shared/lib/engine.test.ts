@@ -7,7 +7,9 @@ describe("engineLabel", () => {
     expect(engineLabel("offline")).toBe("Offline engine");
   });
   it("marks a fallback", () => {
-    expect(engineLabel("offline (fallback)")).toBe("Offline engine · AI provider unavailable");
+    expect(engineLabel("offline (fallback)")).toBe(
+      "Offline engine · the AI model was unavailable or too slow",
+    );
   });
   it("shows models and Azure deployments", () => {
     expect(engineLabel("claude-sonnet-5-5")).toBe("claude-sonnet-5-5");

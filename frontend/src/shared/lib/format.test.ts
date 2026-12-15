@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { daysLabel, money, numberWord, shortDate, signedPoints, titleCase } from "./format";
+import {
+  closesLabel,
+  daysLabel,
+  money,
+  numberWord,
+  shortDate,
+  signedPoints,
+  titleCase,
+} from "./format";
 
 describe("format", () => {
   it("uses words for small numbers in headlines", () => {
@@ -16,6 +24,14 @@ describe("format", () => {
   });
   it("labels days to close", () => {
     expect(daysLabel(0)).toBe("today");
+    expect(daysLabel(-1)).toBe("1 day overdue");
+    expect(daysLabel(-3)).toBe("3 days overdue");
+  });
+  it("closesLabel reads well in a sentence, also once past the date", () => {
+    expect(closesLabel(2)).toBe("closes in 2 days");
+    expect(closesLabel(0)).toBe("closes today");
+    expect(closesLabel(-1)).toBe("was due 1 day ago");
+    expect(closesLabel(-4)).toBe("was due 4 days ago");
     expect(daysLabel(1)).toBe("in 1 day");
     expect(daysLabel(6)).toBe("in 6 days");
   });

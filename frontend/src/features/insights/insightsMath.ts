@@ -28,6 +28,12 @@ export function gapLabel(predicted: number, actual: number): string {
   return `${points > 0 ? "+" : "−"}${Math.abs(points)} pts`;
 }
 
+/** Difference between two shares as shown on screen ("34%" − "27%"): "+7 pts" or "−2 pts". */
+export function pointsLabel(share: number, against: number): string {
+  const points = Math.round(share * 100) - Math.round(against * 100);
+  return `${points >= 0 ? "+" : "−"}${Math.abs(points)} pts`;
+}
+
 /** Drops empty weeks at the end of the horizon, keeping at least `min` weeks. */
 export function trimEmptyWeeks<W extends { high: number; medium: number; low: number }>(
   weeks: W[],

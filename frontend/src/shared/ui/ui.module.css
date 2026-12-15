@@ -35,15 +35,18 @@
 }
 .value[data-tier="HIGH"] {
   --tier: var(--risk-high);
+  --tier-text: var(--risk-high-text);
 }
 .value[data-tier="MEDIUM"] {
   --tier: var(--risk-medium);
+  --tier-text: var(--risk-medium-text);
 }
 .value[data-tier="LOW"] {
   --tier: var(--risk-low);
+  --tier-text: var(--risk-low-text);
 }
 .value .valueNumber {
-  color: var(--tier);
+  color: var(--tier-text);
 }
 .meter {
   display: flex;
@@ -68,6 +71,7 @@
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
 }
 .cause[data-cause="TITLE"] {
   color: var(--cause-title);
@@ -95,9 +99,9 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: var(--radius-control);
-  font: 500 14px var(--font-ui);
+  font: 600 14px var(--font-ui);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -117,7 +121,7 @@
   background: var(--accent-strong);
 }
 .button[data-variant="secondary"] {
-  background: var(--surface);
+  background: var(--glass-strong);
   color: var(--ink);
   border: 1px solid var(--line-strong);
 }
@@ -133,13 +137,14 @@
   background: var(--sunk);
 }
 .button[data-variant="onBrand"] {
-  background: #ffffff;
-  color: #0b1b3f;
-  border: 1px solid #ffffff;
-  font-weight: 600;
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+  font-weight: 700;
+  box-shadow: 0 14px 30px -12px rgba(20, 26, 51, 0.55);
 }
 .button[data-variant="onBrand"]:hover {
-  background: #f1f3f7;
+  opacity: 0.92;
 }
 .button:disabled {
   opacity: 0.5;

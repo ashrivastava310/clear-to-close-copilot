@@ -1,68 +1,141 @@
-/* Design tokens — the only place colours, fonts and sizes are defined (docs/design-system.md). */
+/* Design tokens — the only place colours, fonts and sizes are defined (docs/design-system.md).
+   Visual direction: "Liquid Depth" (ADR-0013) — frosted glass cards on a soft colour mesh. */
 :root {
   color-scheme: light;
 
-  /* Brand: navy and royal blue (chrome only, never data). Crimson is reserved for risk. */
+  /* Liquid Depth surfaces */
+  --mesh-base: #eef1f8;
+  --mesh-a: #c9d2ff;
+  --mesh-b: #ffd9c7;
+  --mesh-c: #d3f1ea;
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.95);
+  /* No backdrop blur on cards: the background is still, so blur cost paint time for no gain. */
+  --glass-blur: none;
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 50px -26px rgba(40, 50, 110, 0.3);
+  --glass-shadow-lift:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 52px 70px -26px rgba(30, 40, 90, 0.5),
+    0 18px 30px -18px rgba(194, 36, 63, 0.25);
+  /* The dark "instrument" panels (3D skyline, force field) stay dark in both themes. */
+  --deep: radial-gradient(900px 500px at 60% 40%, #1b2a5e, #070b1a 75%);
+  --deep-shadow: 0 40px 80px -30px rgba(10, 15, 40, 0.6);
+  --on-deep: #e6ebf8;
+  --on-deep-muted: #a3adc9;
+  --on-deep-faint: #7d89b0;
+  --headline-gradient: linear-gradient(90deg, #3a4cd8, #c2243f);
+
+  /* Brand. The coloured band of the earlier design is now transparent glass: these names stay
+     so every page keeps working, and simply point at the page inks. */
   --brand-900: #071737;
   --brand-800: #0b1f4d;
-  --brand-600: #2347c9;
-  --brand-500: #2f5bea;
-  /* Light mode: band and hero use the Mortgage Connect maroon. Midnight keeps navy (ADR-0011). */
-  --brand-band: radial-gradient(120% 150% at 85% 0%, #b3201f 0%, #8e1b1f 45%, #6b1418 100%);
-  --brand-hero:
-    radial-gradient(120% 120% at 100% 0%, rgba(255, 150, 140, 0.35) 0%, transparent 55%),
-    linear-gradient(140deg, #7a171b 0%, #a4161a 60%, #b3201f 100%);
-  --brand-mark: #8e1b1f;
-  --on-brand: #ffffff;
-  --on-brand-muted: #f1d4d3;
-  --on-brand-accent: #f4b4b0;
-  --on-brand-line: rgba(255, 255, 255, 0.14);
-  --on-brand-fill: rgba(255, 255, 255, 0.08);
-  --on-brand-fill-strong: rgba(255, 255, 255, 0.16);
-  --gold: #ffd27a;
+  --brand-600: #2433a8;
+  --brand-500: #3a4cd8;
+  --brand-band: transparent;
+  --brand-hero: var(--glass);
+  --brand-mark: #3a4cd8;
+  --on-brand: var(--ink);
+  --on-brand-muted: var(--ink-2);
+  --on-brand-accent: var(--ink-3);
+  --on-brand-line: var(--line);
+  --on-brand-fill: var(--glass);
+  --on-brand-fill-strong: var(--glass-strong);
+  --gold: #a35f00;
+
+  /* Header chrome. Liquid Depth: glass on the mesh. The Mortgage Connect palette paints a band. */
+  --chrome-ink: var(--ink);
+  --chrome-muted: var(--ink-2);
+  --chrome-fill: var(--glass);
+  --chrome-fill-strong: var(--glass-strong);
+  --chrome-border: var(--glass-border);
+  --chrome-shadow: var(--glass-shadow);
+  --chrome-active-bg: var(--ink);
+  --chrome-active-ink: var(--bg);
+  --chrome-band-pad: 0px;
+  /* Content drawn inside the band (page briefings, the order header). */
+  --band-ink: var(--ink);
+  --band-muted: var(--ink-3);
+  --band-card-bg: var(--glass);
+  --band-card-border: var(--glass-border);
+  --band-card-shadow: var(--glass-shadow);
+  --band-card-blur: var(--glass-blur);
+  --band-em: var(--headline-gradient);
+  --band-tick: var(--accent);
+  --band-tick-past: var(--line-strong);
+  --band-chip-bg: var(--accent-tint);
+  --band-chip-ink: var(--accent);
+  --band-ring: var(--risk-high);
+  --band-tile-bg: var(--glass-strong);
+  --band-tile-border: var(--glass-border);
 
   /* Interactive accent (links, focus, selection, primary buttons) */
-  --accent: #2f5bea;
-  --accent-strong: #2347c9;
-  --accent-tint: #e8eefe;
+  --accent: #3a4cd8;
+  --accent-strong: #2433a8;
+  --accent-tint: #e8ebff;
   --on-accent: #ffffff;
 
-  /* Neutrals: soft blue-grey */
-  --bg: #f4f6fa;
+  /* Neutrals */
+  --bg: #eef1f8;
   --surface: #ffffff;
-  --sunk: #eef1f6;
-  --line: #e3e8f2;
-  --line-strong: #cbd3e1;
-  --ink: #0b1b3f;
-  --ink-2: #3e4c6b;
-  --ink-3: #5b6b8c;
-  --link: #2347c9;
+  --sunk: rgba(20, 26, 51, 0.05);
+  --line: rgba(20, 26, 51, 0.08);
+  --line-strong: rgba(20, 26, 51, 0.16);
+  --ink: #141a33;
+  --ink-2: #4a5272;
+  --ink-3: #5d6584; /* 5:1 on the page background (WCAG AA) */
+  --link: #3a4cd8;
   --scrim: rgba(7, 15, 36, 0.5);
 
   /* Risk signals (crimson = high) */
-  --risk-high: #d92d20;
-  --risk-high-tint: #fee4e2;
-  --risk-high-text: #b42318;
-  --risk-medium: #b26a00;
-  --risk-medium-tint: #fcefd6;
+  --risk-high: #d22f4c;
+  --risk-high-tint: #ffe4e8;
+  --risk-high-text: #b8233e;
+  --risk-high-orb: radial-gradient(
+    circle at 32% 28%,
+    #fff 0,
+    #ffc2cb 22%,
+    #ff6b81 58%,
+    #c2243f 100%
+  );
+  --risk-medium: #c77a00;
+  --risk-medium-tint: #fff1d6;
   --risk-medium-text: #8a5200;
-  --risk-low: #177a61;
-  --risk-low-tint: #ddf2ea;
-  --risk-low-text: #11634e;
+  --risk-medium-orb: radial-gradient(
+    circle at 32% 28%,
+    #fff 0,
+    #ffe3b0 22%,
+    #ffb547 58%,
+    #b26a00 100%
+  );
+  --risk-low: #1f9f78;
+  --risk-low-tint: #dcf5ec;
+  --risk-low-text: #146b50;
+  /* Text drawn on a filled risk colour (the mix bar): white or ink, whichever passes 4.5:1. */
+  --on-risk-high: #ffffff;
+  --on-risk-medium: #10213a;
+  --on-risk-low: #10213a;
+  --risk-low-orb: radial-gradient(
+    circle at 32% 28%,
+    #fff 0,
+    #c6f3e3 22%,
+    #4fcf9f 58%,
+    #1f8f6a 100%
+  );
 
   /* Delay causes */
-  --cause-title: #2b4a7a;
-  --cause-title-tint: #e6edf8;
+  --cause-title: #3a4cd8;
+  --cause-title-tint: #e8ebff;
   --cause-conditions: #0f6a80;
   --cause-conditions-tint: #ddf1f5;
   --cause-taxes: #6a47b8;
   --cause-taxes-tint: #eee8fa;
-  --cause-documents: #3e4c6b;
-  --cause-documents-tint: #eef1f6;
+  --cause-documents: #4a5272;
+  --cause-documents-tint: #eef0f6;
 
   /* Type */
   --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-ui: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui:
+    "Plus Jakarta Sans Variable", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
 
   /* Spacing, shape, depth */
@@ -73,69 +146,178 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --radius-tag: 4px;
-  --radius-control: 8px;
-  --radius-panel: 12px;
+  --radius-tag: 6px;
+  --radius-control: 999px;
+  --radius-panel: 24px;
+  --radius-card: 28px;
   --shadow-overlay: 0 30px 80px rgba(11, 27, 63, 0.3);
-  --shadow-card: 0 1px 2px rgba(11, 27, 63, 0.04), 0 8px 24px rgba(11, 27, 63, 0.05);
-  --page-max: 1360px;
-  --gutter: 40px;
+  --shadow-card: var(--glass-shadow);
+  --page-max: 2200px;
+  --gutter: clamp(20px, 3vw, 48px);
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.5, 1);
   --dur-fast: 160ms;
   --dur-base: 200ms;
   --dur-slow: 350ms;
+  --dur-enter: 700ms;
 }
 
 /* Midnight: the dark theme (ADR-0011). Set on <html data-theme="dark">. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --brand-band: radial-gradient(120% 150% at 85% 0%, #1e3fa8 0%, #0b1f4d 45%, #050c1e 100%);
-  --brand-hero:
-    radial-gradient(120% 120% at 100% 0%, rgba(125, 155, 255, 0.45) 0%, transparent 55%),
-    linear-gradient(140deg, #1b3db5 0%, #2f5bea 60%, #4a72ff 100%);
-  --brand-mark: #0b1f4d;
-  --on-brand-muted: #c9d5f5;
-  --on-brand-accent: #a9bcf5;
-  --accent: #5b82ff;
-  --accent-strong: #7d9bff;
-  --accent-tint: #16275a;
-  --bg: #070f24;
-  --surface: #0e1a38;
-  --sunk: #0a1430;
-  --line: #1e2c52;
-  --line-strong: #2a3b6a;
+  --mesh-base: #070b1a;
+  --mesh-a: rgba(58, 76, 216, 0.35);
+  --mesh-b: rgba(194, 36, 63, 0.22);
+  --mesh-c: rgba(31, 159, 120, 0.2);
+  --glass: rgba(22, 32, 68, 0.78);
+  --glass-strong: rgba(30, 42, 86, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 50px -26px rgba(0, 0, 0, 0.6);
+  --glass-shadow-lift:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 52px 70px -26px rgba(0, 0, 0, 0.7),
+    0 18px 30px -18px rgba(255, 107, 129, 0.3);
+  --deep: radial-gradient(900px 500px at 60% 40%, #1d2d66, #050814 78%);
+  --headline-gradient: linear-gradient(90deg, #8fa0ff, #ff8a9c);
+  --brand-mark: #8fa0ff;
+  --gold: #f5bc7e;
+  --accent: #8fa0ff;
+  --accent-strong: #b3c0ff;
+  --accent-tint: #1d2a5e;
+  --on-accent: #0b1230;
+  --bg: #070b1a;
+  --surface: #0f1834;
+  --sunk: rgba(255, 255, 255, 0.05);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
   --ink: #e8eeff;
   --ink-2: #b4c1e0;
   --ink-3: #8fa0c6;
-  --link: #8faaff;
+  --link: #a9b8ff;
   --scrim: rgba(2, 6, 18, 0.7);
-  --risk-high: #ff6b70;
-  --risk-high-tint: #3a1525;
-  --risk-high-text: #ff9a9d;
+  --risk-high: #ff6b81;
+  --risk-high-tint: rgba(255, 107, 129, 0.16);
+  --risk-high-text: #ff9aab;
   --risk-medium: #f0a050;
-  --risk-medium-tint: #3a2a12;
+  --risk-medium-tint: rgba(240, 160, 80, 0.16);
   --risk-medium-text: #f5bc7e;
   --risk-low: #2cc4a8;
-  --risk-low-tint: #0e3330;
+  --risk-low-tint: rgba(44, 196, 168, 0.16);
   --risk-low-text: #6fe0c8;
-  --cause-title: #9db4e6;
-  --cause-title-tint: #1a2a4a;
+  --on-risk-high: #10213a;
+  --on-risk-medium: #10213a;
+  --on-risk-low: #10213a;
+  --cause-title: #a9b8ff;
+  --cause-title-tint: rgba(143, 160, 255, 0.16);
   --cause-conditions: #5cc8dc;
-  --cause-conditions-tint: #0f2f3a;
+  --cause-conditions-tint: rgba(92, 200, 220, 0.14);
   --cause-taxes: #b49cf0;
-  --cause-taxes-tint: #2a2050;
+  --cause-taxes-tint: rgba(180, 156, 240, 0.16);
   --cause-documents: #b4c1e0;
-  --cause-documents-tint: #1a2440;
+  --cause-documents-tint: rgba(180, 193, 224, 0.12);
   --shadow-overlay: 0 30px 80px rgba(0, 0, 0, 0.55);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
-@media (max-width: 720px) {
-  :root {
-    --gutter: 20px;
-  }
+/* Mortgage Connect palette (the original ADR-0011 colours), chosen with the palette switch in the
+   header and set on <html data-palette="mc">. Light: maroon band, royal-blue actions. */
+:root[data-palette="mc"]:not([data-theme="dark"]) {
+  --mesh-base: #f4f6fa;
+  --mesh-a: rgba(179, 32, 31, 0.1);
+  --mesh-b: rgba(47, 91, 234, 0.1);
+  --mesh-c: rgba(238, 241, 246, 0.9);
+  --headline-gradient: linear-gradient(90deg, #8e1b1f, #d92d20);
+  --brand-band: radial-gradient(120% 150% at 85% 0%, #b3201f 0%, #8e1b1f 45%, #6b1418 100%);
+  --brand-mark: #8e1b1f;
+  --gold: #a35f00;
+  --chrome-ink: #ffffff;
+  --chrome-muted: #f1d4d3;
+  --chrome-fill: rgba(255, 255, 255, 0.1);
+  --chrome-fill-strong: rgba(255, 255, 255, 0.18);
+  --chrome-border: rgba(255, 255, 255, 0.18);
+  --chrome-shadow: none;
+  --chrome-active-bg: #ffffff;
+  --chrome-active-ink: #6b1418;
+  --chrome-band-pad: 18px;
+  --band-ink: #ffffff;
+  --band-muted: var(--chrome-muted);
+  --band-card-bg: transparent;
+  --band-card-border: transparent;
+  --band-card-shadow: none;
+  --band-card-blur: none;
+  --band-em: linear-gradient(90deg, #ffd27a, #ffd27a);
+  --band-tick: #ffffff;
+  --band-tick-past: rgba(255, 255, 255, 0.28);
+  --band-chip-bg: rgba(255, 255, 255, 0.14);
+  --band-chip-ink: #ffffff;
+  --band-ring: #ffd27a;
+  --band-tile-bg: rgba(255, 255, 255, 0.1);
+  --band-tile-border: rgba(255, 255, 255, 0.16);
+  --accent: #2f5bea;
+  --accent-strong: #2347c9;
+  --accent-tint: #e8eefe;
+  --link: #2347c9;
+  --bg: #f4f6fa;
+  --ink: #0b1b3f;
+  --ink-2: #3e4c6b;
+  --ink-3: #5b6b8c;
+  --risk-high: #d92d20;
+  --risk-high-tint: #fee4e2;
+  --risk-high-text: #b42318;
+  --risk-medium: #b26a00;
+  --risk-medium-tint: #fcefd6;
+  --risk-medium-text: #8a5200;
+  --risk-low: #177a61;
+  --risk-low-tint: #ddf2ea;
+  --risk-low-text: #11634e;
+  --on-risk-high: #ffffff;
+  --on-risk-medium: #000000;
+  --on-risk-low: #ffffff;
+  --cause-title: #2b4a7a;
+  --cause-title-tint: #e6edf8;
+}
+
+/* Mortgage Connect palette in Midnight: the original navy band and royal blue. */
+:root[data-palette="mc"][data-theme="dark"] {
+  --mesh-base: #070f24;
+  --mesh-a: rgba(47, 91, 234, 0.28);
+  --mesh-b: rgba(30, 63, 168, 0.22);
+  --mesh-c: rgba(44, 196, 168, 0.12);
+  --headline-gradient: linear-gradient(90deg, #7d9bff, #ff6b70);
+  --brand-band: radial-gradient(120% 150% at 85% 0%, #1e3fa8 0%, #0b1f4d 45%, #050c1e 100%);
+  --brand-mark: #0b1f4d;
+  --gold: #ffd27a;
+  --chrome-ink: #ffffff;
+  --chrome-muted: #c9d5f5;
+  --chrome-fill: rgba(255, 255, 255, 0.08);
+  --chrome-fill-strong: rgba(255, 255, 255, 0.16);
+  --chrome-border: rgba(255, 255, 255, 0.14);
+  --chrome-shadow: none;
+  --chrome-active-bg: #ffffff;
+  --chrome-active-ink: #0b1f4d;
+  --chrome-band-pad: 18px;
+  --band-ink: #ffffff;
+  --band-muted: var(--chrome-muted);
+  --band-card-bg: transparent;
+  --band-card-border: transparent;
+  --band-card-shadow: none;
+  --band-card-blur: none;
+  --band-em: linear-gradient(90deg, #ffd27a, #ffd27a);
+  --band-tick: #ffffff;
+  --band-tick-past: rgba(255, 255, 255, 0.28);
+  --band-chip-bg: rgba(255, 255, 255, 0.14);
+  --band-chip-ink: #ffffff;
+  --band-ring: #ffd27a;
+  --band-tile-bg: rgba(255, 255, 255, 0.1);
+  --band-tile-border: rgba(255, 255, 255, 0.16);
+  --accent: #5b82ff;
+  --accent-strong: #7d9bff;
+  --accent-tint: #16275a;
+  --on-accent: #0b1230; /* 5.3:1 on #5b82ff; white was 3.5:1 */
+  --link: #8faaff;
+  --bg: #070f24;
+  --glass: rgba(14, 26, 56, 0.8);
+  --glass-strong: rgba(20, 34, 70, 0.9);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -143,5 +325,6 @@
     --dur-fast: 0ms;
     --dur-base: 0ms;
     --dur-slow: 0ms;
+    --dur-enter: 0ms;
   }
 }

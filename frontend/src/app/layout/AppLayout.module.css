@@ -1,18 +1,19 @@
+/* The band no longer carries a colour: the page's mesh shows through and the header is glass. */
 .band {
   background: var(--brand-band);
-  color: var(--on-brand);
+  color: var(--chrome-ink);
   position: relative;
-  overflow: hidden;
+  padding-bottom: var(--chrome-band-pad);
 }
 .header {
-  border-bottom: 1px solid var(--on-brand-line);
   position: relative;
   z-index: 1;
+  padding-top: 18px;
 }
 .headerInner {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-4);
   min-height: 64px;
   flex-wrap: wrap;
 }
@@ -20,7 +21,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--on-brand);
+  color: var(--chrome-ink);
   text-decoration: none;
   font-family: var(--font-display);
   font-weight: 800;
@@ -29,8 +30,15 @@
 }
 .nav {
   display: flex;
-  gap: var(--space-5);
+  gap: 4px;
+  padding: 5px;
   font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: var(--chrome-fill);
+  border: 1px solid var(--chrome-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chrome-shadow);
 }
 .askShort {
   display: none;
@@ -41,19 +49,22 @@
   }
 }
 .navLink {
-  color: var(--on-brand-muted);
+  white-space: nowrap;
+  color: var(--chrome-muted);
   text-decoration: none;
-  padding: 21px 0 19px;
-  border-bottom: 2px solid transparent;
-  transition: color var(--dur-fast) ease;
+  padding: 9px 18px;
+  border-radius: 999px;
+  transition:
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
 }
 .navLink:hover {
-  color: var(--on-brand);
+  color: var(--chrome-ink);
+  background: var(--chrome-fill-strong);
 }
 .navLink[aria-current="page"] {
-  color: var(--on-brand);
-  font-weight: 600;
-  border-bottom-color: var(--on-brand);
+  color: var(--chrome-active-ink);
+  background: var(--chrome-active-bg);
 }
 .spacer {
   flex: 1;
@@ -62,74 +73,86 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 280px;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--on-brand-line);
-  border-radius: 10px;
-  background: var(--on-brand-fill);
-  color: var(--on-brand-muted);
-  font: 400 13px var(--font-ui);
+  min-width: 320px;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 999px;
+  background: var(--chrome-fill);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chrome-shadow);
+  color: var(--chrome-muted);
+  font: 500 14px var(--font-ui);
   cursor: pointer;
   transition: background var(--dur-fast) ease;
 }
 .ask:hover {
-  background: var(--on-brand-fill-strong);
+  background: var(--chrome-fill-strong);
 }
 .kbd {
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: 11px;
-  border: 1px solid var(--on-brand-line);
-  border-radius: 4px;
+  color: var(--chrome-muted);
+  border: 1px solid var(--chrome-border);
+  border-radius: 6px;
   padding: 1px 6px;
 }
 .stamp {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: var(--gold);
-  border: 1px dashed rgba(255, 210, 122, 0.6);
-  border-radius: 4px;
-  padding: 4px 8px;
+  color: var(--risk-medium-text);
+  background: var(--risk-medium-tint);
+  border-radius: 999px;
+  padding: 7px 12px;
 }
 .iconButton {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--on-brand-line);
-  border-radius: 10px;
-  background: var(--on-brand-fill);
-  color: var(--on-brand);
+  border: 1px solid var(--chrome-border);
+  border-radius: 50%;
+  background: var(--chrome-fill);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chrome-shadow);
+  color: var(--chrome-ink);
   cursor: pointer;
   transition: background var(--dur-fast) ease;
 }
 .iconButton:hover {
-  background: var(--on-brand-fill-strong);
+  background: var(--chrome-fill-strong);
+}
+.swatch {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--chrome-ink);
+}
+.swatch[data-palette="depth"] {
+  background: linear-gradient(135deg, #3a4cd8 50%, #c2243f 50%);
+}
+.swatch[data-palette="mc"] {
+  background: linear-gradient(135deg, #8e1b1f 50%, #2f5bea 50%);
 }
 .avatar {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: var(--on-brand-fill-strong);
+  background: linear-gradient(160deg, #c9d2ff, #8fa0ff);
+  color: #1b2466;
   display: grid;
   place-items: center;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .art {
-  position: absolute;
-  right: -20px;
-  bottom: -40px;
-  opacity: 0.22;
-  pointer-events: none;
+  display: none;
 }
 /* Mid widths: tighten spacing and shorten the search button so the header stays on one line. */
 @media (max-width: 1180px) {
-  .headerInner {
-    gap: var(--space-4);
-  }
   .ask {
     min-width: 0;
   }
@@ -148,7 +171,31 @@
     flex: 1 1 100%;
     margin-bottom: var(--space-3);
   }
-  .art {
-    display: none;
+  .nav {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .navLink {
+    padding: 9px 12px;
+  }
+}
+@media (max-width: 480px) {
+  .nav {
+    font-size: 13px;
+    gap: 0;
+  }
+  .navLink {
+    padding: 8px 10px;
+  }
+}
+/* The smallest phones (320–360px): the four links still fit on one line. */
+@media (max-width: 360px) {
+  .nav {
+    max-width: 100%;
+    font-size: 12.5px;
+  }
+  .navLink {
+    padding: 8px 7px;
   }
 }

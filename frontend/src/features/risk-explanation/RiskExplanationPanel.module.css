@@ -2,11 +2,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
+  padding: 26px 28px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: linear-gradient(
+    135deg,
+    var(--glass-strong),
+    color-mix(in srgb, var(--accent-tint) 70%, transparent)
+  );
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 .title {
   display: inline-flex;

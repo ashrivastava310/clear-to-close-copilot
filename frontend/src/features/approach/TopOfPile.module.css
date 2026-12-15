@@ -1,0 +1,244 @@
+.panel {
+  --peek: 40px;
+  --card-h: 200px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-radius: var(--radius-card);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  animation: ctc-rise var(--dur-enter) var(--ease-out) both;
+  animation-delay: 0.25s;
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.head h2 {
+  font-size: 24px;
+  font-weight: 800;
+}
+.hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.next {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font: 700 13px var(--font-ui);
+  cursor: pointer;
+  box-shadow: 0 6px 14px -8px rgba(30, 40, 90, 0.35);
+  transition: background var(--dur-fast) ease;
+}
+.next:hover {
+  background: var(--surface);
+}
+
+/* The stack sits in the middle of the panel: back cards peek out above the front one. */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: calc(var(--card-h) + var(--peek) * (var(--count) - 1) + 40px);
+}
+.deck {
+  position: relative;
+  width: min(100%, 520px);
+  height: calc(var(--card-h) + var(--peek) * (var(--count) - 1));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slot {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--card-h);
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--rank) * var(--peek) * -1)) scale(calc(1 - var(--rank) * 0.05));
+  transition:
+    transform 0.55s var(--ease-spring),
+    opacity 0.4s ease;
+}
+.slot[data-rank="2"] {
+  opacity: 1;
+}
+.slot[data-rank="3"] {
+  opacity: 0.94;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 18px 36px -20px rgba(30, 40, 90, 0.35);
+  transition:
+    transform 0.45s var(--ease-spring),
+    box-shadow 0.45s ease,
+    background 0.3s ease;
+}
+.card[data-front="false"] {
+  background: color-mix(in srgb, var(--surface) 88%, var(--accent-tint));
+  cursor: pointer;
+}
+.card[data-front="true"] {
+  box-shadow: 0 30px 50px -22px rgba(30, 40, 90, 0.45);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card[data-front="true"]:hover {
+    transform: perspective(900px) translateY(-8px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    box-shadow: var(--glass-shadow-lift);
+  }
+  .card[data-front="false"]:hover {
+    background: var(--surface);
+  }
+}
+.card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.id {
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.due {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sunk);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.due[data-tier="HIGH"] {
+  background: var(--risk-high-tint);
+  color: var(--risk-high-text);
+}
+.due[data-tier="MEDIUM"] {
+  background: var(--risk-medium-tint);
+  color: var(--risk-medium-text);
+}
+/* Only the front card shows its details; the cards behind show their header strip. */
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition:
+    opacity 0.35s ease,
+    translate 0.45s var(--ease-out);
+}
+.slot:not([data-rank="0"]) .body {
+  opacity: 0;
+  translate: 0 8px;
+}
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+}
+.pct {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.pct[data-tier="HIGH"] {
+  color: var(--risk-high);
+}
+.pct[data-tier="MEDIUM"] {
+  color: var(--risk-medium);
+}
+.pct[data-tier="LOW"] {
+  color: var(--risk-low);
+}
+.cause {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.addr {
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  cursor: pointer;
+  transition:
+    width 0.35s var(--ease-spring),
+    background 0.25s ease;
+}
+.dot[aria-pressed="true"] {
+  width: 24px;
+  background: var(--accent);
+}
+.counter {
+  margin-left: 6px;
+  font: 12px var(--font-mono);
+  color: var(--ink-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+  .slot,
+  .card,
+  .body,
+  .dot {
+    transition: none;
+  }
+}
