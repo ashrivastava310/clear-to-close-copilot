@@ -19,7 +19,10 @@ interface RequestOptions {
 
 export type PostOptions = Pick<RequestOptions, "signal" | "timeoutMs">;
 
-const newRequestId = (): string => crypto.randomUUID().replace(/-/g, "");
+/** 32 hex characters. crypto.randomUUID exists only on localhost or https, so it would break the
+ *  app when teammates open it by network address (http://10.x.x.x); getRandomValues works everywhere. */
+const newRequestId = (): string =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 async function request<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {
   const requestId = newRequestId();

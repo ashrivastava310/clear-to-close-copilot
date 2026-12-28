@@ -144,6 +144,7 @@ Setup is a one-time step. After that:
 | Reset the data | **Ctrl+Shift+P → Tasks: Run Task → data: regenerate data and retrain** |
 | Retrain the model | **Tasks: Run Task → model: retrain and re-score** |
 | Refresh the demo to today (same orders and people, today's dates; do it on the demo morning) | App running, then double-click `scripts\demo-reset.cmd`, or **Tasks: Run Task → demo: reset data and warm up** |
+| Share the app with teammates on the same network or VPN | Backend running, then double-click `scripts\share-on-network.cmd` and send them the **Network** link it prints (for example `http://10.8.0.18:4173`) |
 | Warm up just before presenting | App running, then double-click `scripts\demo-warmup.cmd`, or **Tasks: Run Task → demo: warm up before presenting**. Opens the riskiest orders once so their explanations show instantly. |
 
 ### 4. Editor setup (one time)
