@@ -111,6 +111,9 @@ class Settings(BaseSettings):
     # Anthropic model id, or the Azure OpenAI deployment name.
     llm_model: str | None = None
     llm_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
+    # The title reader gets its own, shorter limit: the page gives up on an upload after
+    # 90 seconds, so a slow model hands over to the built-in reader well before that.
+    llm_title_timeout_seconds: float = Field(default=45.0, gt=0, le=80)
     # Local model server (ADR-0012). Must be on this machine: loopback addresses only.
     llm_local_url: str = "http://127.0.0.1:11434"
 

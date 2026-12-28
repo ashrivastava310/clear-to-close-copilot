@@ -160,3 +160,33 @@ def test_http_errors_raise_llm_error(status: int) -> None:
 
 def test_offline_settings_build_offline_engines() -> None:
     assert build_assistant(make_settings_for_tests()).engine == "offline"
+
+
+def _budget(engine: object) -> float:
+    return float(engine._primary._llm._budget)  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(
+    ("general", "title", "expected_title"),
+    [(120.0, 45.0, 45.0), (30.0, 45.0, 30.0), (120.0, 60.0, 60.0)],
+)
+def test_local_title_reader_gets_its_own_shorter_limit(
+    general: float, title: float, expected_title: float
+) -> None:
+    """Uploads wait on the title reader, so it gives up before the page's 90-second limit."""
+    settings = make_settings(
+        Path("not-used"),
+        llm_provider="local",
+        llm_model="qwen3:8b",
+        llm_timeout_seconds=general,
+        llm_title_timeout_seconds=title,
+    )
+    assistant = build_assistant(settings)
+    assert _budget(assistant.title_reader) == expected_title
+    assert _budget(assistant.drafter) == general
+
+
+def test_title_limit_default_stays_under_the_page_limit() -> None:
+    assert make_settings_for_tests().llm_title_timeout_seconds == 45.0
+    with pytest.raises(ValueError):
+        make_settings(Path("not-used"), llm_title_timeout_seconds=90)
